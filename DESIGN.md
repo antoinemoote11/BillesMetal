@@ -248,3 +248,13 @@ rangée complète de 7 U, un exactement au-dessus de chaque zone
 +0 +1 +2 +5 +2 +1 +0, jamais de U manquant sur cette rangée :
 aucune chute directe vers les points, la bille doit glisser d'un
 côté ou de l'autre du U.
+
+## V38 : retour du lanceur manuel + simulations
+Demande d'Antoine : enlever le mouvement automatique, garder le
+déplacement manuel au doigt, rangée complète de U conservée, et
+retenter des simulations. Lanceur calé au-dessus d'une zone,
+20 niveaux à 25 pts : tout à gauche 22,0 billes/niveau, +1 gauche
+23,5, +2 gauche 21,5, centre +5 20,4, +2 droite 24,9 (contre
+23,5 en automatique sans viser). L'exploit du +2 est donc
+largement neutralisé par la rangée de U ; viser donne un petit
+avantage, pas une machine à points.

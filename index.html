@@ -89,7 +89,7 @@ const METALS=[
   {name:'Or',main:'#d8b23e',light:'#fff0b0',dark:'#8a6a14',label:'MILIEU'},
   {name:'Cuivre',main:'#be763e',light:'#ffc79a',dark:'#71401c',label:'DROITE'}
 ];
-let gateX=270,gateDir=1;const GATE_SPEED=150;
+let gateX=270,draggingGate=false;
 const BUTTONS=[{x:140,y:843,w:260,h:96,metal:1}];
 let save={level:1,total:0,stock:50};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
@@ -570,6 +570,8 @@ function draw(){
     ctx.fillStyle='#1c263c';ctx.fill();ctx.strokeStyle=m.main;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.ellipse(x,123,29,6,0,0,7);ctx.fillStyle='#0a101e';ctx.fill();ctx.stroke();
     drawBall(x,125,10,1);
+    ctx.fillStyle='rgba(240,214,140,.85)';ctx.font='800 15px system-ui,sans-serif';ctx.textAlign='center';
+    ctx.fillText('◀ ▶',x,176);
 }
   // bouton Auto, à gauche de la boule dorée
   rr(AUTO_BTN.x,AUTO_BTN.y,AUTO_BTN.w,AUTO_BTN.h,19);
@@ -595,7 +597,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v37',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v38',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -621,22 +623,30 @@ canvas.addEventListener('pointerdown',e=>{
     if(autoMode){spawnFromGate(0);autoNext=performance.now()+5000;}
     return;}
   const i=BUTTONS.findIndex(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
-  if(i>=0)spawnFromGate(i);
+  if(i>=0){spawnFromGate(i);return;}
+  if(y<230){draggingGate=true;gateX=Math.max(60,Math.min(480,x));}
 });
+canvas.addEventListener('pointermove',e=>{
+  if(!draggingGate)return;
+  const r=canvas.getBoundingClientRect();
+  gateX=Math.max(60,Math.min(480,(e.clientX-r.left)/r.width*W));
+});
+canvas.addEventListener('pointerup',()=>{draggingGate=false;});
+canvas.addEventListener('pointercancel',()=>{draggingGate=false;});
 window.addEventListener('keydown',e=>{
-  if(e.key==='ArrowDown'||e.key===' ')spawnFromGate(0);
+  if(e.key==='ArrowLeft')gateX=Math.max(60,gateX-24);
+  else if(e.key==='ArrowRight')gateX=Math.min(480,gateX+24);
+  else if(e.key==='ArrowDown'||e.key===' ')spawnFromGate(0);
 });
 let last=performance.now();
 function frame(now){
   const dt=Math.min((now-last)/1000,0.033);last=now;
-  gateX+=gateDir*GATE_SPEED*dt;
-  if(gateX>480){gateX=480;gateDir=-1;}else if(gateX<60){gateX=60;gateDir=1;}
   if(autoMode&&now>=autoNext&&now>=levelUpUntil){spawnFromGate(0);autoNext=now+5000;}
   if(now>=levelUpUntil)step(dt);
   draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__billes={spawnFromGate:spawnFromGate,setGoal:g=>{goal=g;},
+window.__billes={spawnFromGate:spawnFromGate,setGoal:g=>{goal=g;},setGateX:x=>{gateX=x;},
   setLevel:n=>{level=n;stock=50;score=0;goal=Math.min(25,8+level*2);balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});layoutLevel();},getState:()=>({level:level,stock:stock,score:score,goal:goal,balls:balls.length,
   holes:L.holes,tourbillon:reservoirs.tourbillon.stored.length,vortex:L.vortex,filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,centers:L.centers,mirror:L.mirror,caps:L.caps,ramps:L.ramps.length})};
@@ -644,7 +654,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=37',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=38',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }
