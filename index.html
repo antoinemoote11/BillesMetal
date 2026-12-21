@@ -33,7 +33,7 @@ let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
 let autoMode=false,autoNext=0;
 const AUTO_BTN={x:34,y:111,w:104,h:46};
 const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
-const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,2:0}};
+const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,5:0}};
 const reservoirs={
   filet:{cap:6,stored:[],releaseAt:0},
   tube:{cap:5,stored:[],releaseAt:0},
@@ -118,7 +118,7 @@ function makeLayout(lv){
       basculeSeg:[365,752,495,718],
       pegs:[],
       wheel:null,palette:PALETTES[0],
-      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},holes:[{x:120,pts:1},{x:270,pts:2},{x:420,pts:0}],
+      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},holes:[0,1,0,5,0,1,0].map((pts,i)=>({x:54+i*72,pts:pts})),
       walls:[]};
   }
   for(let attempt=0;attempt<200;attempt++){
@@ -137,7 +137,7 @@ function makeLayout(lv){
     if(!valid)continue;
     const wheel=null,pegList=[];
     const vortex={x:420,y:487};
-    const holes=[{x:120,pts:1},{x:270,pts:2},{x:420,pts:0}];
+    const holes=[0,1,0,5,0,1,0].map((pts,i)=>({x:54+i*72,pts:pts}));
     return {name:'Circuit généré n°'+lv,mirror:false,centers:centers,ramps:ramps,
       basculeSeg:basculeSeg,pegs:pegList,wheel:wheel,
       palette:PALETTES[Math.floor(r()*PALETTES.length)],vortex:vortex,holes:holes,
@@ -251,7 +251,7 @@ function step(dt){
       }
       // zones d'arrivée +1 / +2 / +0
       if(b.y>798&&b.vy>-40){
-        const hole=b.x<205?L.holes[0]:b.x<335?L.holes[1]:L.holes[2];
+        const hole=L.holes.reduce((best,h)=>Math.abs(h.x-b.x)<Math.abs(best.x-b.x)?h:best,L.holes[0]);
         scoreBall(b,hole.pts,hole.x);continue;}
 
       // réservoirs : capture seulement si la bille y tombe assez lentement,
@@ -473,14 +473,14 @@ function draw(){
   badge(tc,734,'TUBE  '+t.stored.length+'/'+t.cap,'#7fbec8');
   }
   // zones d'arrivée +1 / +2 / +0
-  const zoneColors={0:'#8a4a42',1:'#3a6e8c',2:'#8c6e1e'};
-  const zoneText={0:'#ffb0a0',1:'#bfe4ff',2:'#ffd94a'};
+  const zoneColors={0:'#5c4a4a',1:'#3a6e8c',5:'#8c6e1e'};
+  const zoneText={0:'#c9b8b8',1:'#bfe4ff',5:'#ffd94a'};
   for(const hole of L.holes){
-    rr(hole.x-72,788,144,38,10);ctx.fillStyle=zoneColors[hole.pts];ctx.fill();
+    rr(hole.x-34,788,68,38,10);ctx.fillStyle=zoneColors[hole.pts];ctx.fill();
     ctx.strokeStyle=zoneText[hole.pts];ctx.lineWidth=2.4;ctx.stroke();
-    ctx.fillStyle=zoneText[hole.pts];ctx.font='800 21px system-ui,sans-serif';
+    ctx.fillStyle=zoneText[hole.pts];ctx.font='800 '+(hole.pts===5?24:20)+'px system-ui,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('+'+hole.pts+' pts',hole.x,808);}
+    ctx.fillText('+'+hole.pts,hole.x,808);}
   // billes, particules, popups
   balls.forEach(b=>drawBall(b.x,b.y,b.r,b.metal));
   particles.forEach(p=>{ctx.globalAlpha=Math.max(p.life,0);ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fillStyle=p.color;ctx.fill();});
@@ -510,7 +510,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v24',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v25',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -555,7 +555,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=24',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=25',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

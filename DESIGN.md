@@ -163,3 +163,8 @@ Répartition simulée des zones depuis le centre : 19 / 12 / 13.
 Demande d'Antoine : bouton « Auto » à gauche de la boule jaune en
 haut, qui lance une boule toutes les 5 secondes. Bascule on/off,
 lancement immédiat à l'activation, voyant vert quand actif.
+
+## V25 : sept zones de points
+Demande d'Antoine : remplacer +1/+2/+0 par +0, +1, +0, +5, +0, +1,
++0 de gauche à droite. Le +5 central en doré, plus grand. Simulation :
+25 arrivées en +0, 15 en +1, 9 en +5.
