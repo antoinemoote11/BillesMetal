@@ -45,3 +45,10 @@ Validé par Antoine le 21 déc. 2026 à partir de la maquette B.
   par validation, impulsion réduite.
 - Bille stockée sous la planche de la bascule en miroir : hauteur calculée
   sur la pente réelle de la planche, à l'affichage comme à la libération.
+
+## Vrais circuits procéduraux v6 (retour d'Antoine : niveaux 2/3/4 similaires)
+Le miroir + décalages ne suffisaient pas. Quatre archétypes de circuits en
+rotation (classique, filet central, tube central, bascule centrale) :
+réservoirs placés ailleurs, trajet de rampes différent, nom du circuit
+affiché sous le niveau. Miroir tous les quatre niveaux, décalages, plots,
+moulin, capacités et teinte restent procéduraux et validés.
