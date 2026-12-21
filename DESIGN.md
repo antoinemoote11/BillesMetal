@@ -204,3 +204,10 @@ Image de lancement fournie par Antoine (logo STEEBALL, boule dorée,
 U dorés sur fond étoilé) : plein écran à chaque lancement de
 l'appli, disparaît au toucher ou après 3 secondes. Titre et nom
 d'appli passent à Steeball.
+
+## V31 : menu et boutique
+Demande d'Antoine : après l'image de lancement, un menu Jouer /
+Boutique / Quitter. Boutique avec une case « Pub » qui donne
+50 billes ; pour les tests, chaque clic donne +50 billes sans pub
+réelle, stock sauvegardé. Quitter affiche un écran d'au revoir avec
+retour au menu (une PWA ne peut pas se fermer elle-même).
