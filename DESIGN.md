@@ -221,3 +221,10 @@ divisé par deux (1,5 s).
 ## V33 : boutons du bas
 Demande d'Antoine : Auto en bas à gauche de LÂCHER, Menu à droite.
 Trois boutons alignés en bas : Auto, LÂCHER (réduit), Menu.
+
+## V34 : compteur centré et point de chute déplaçable
+Demandes d'Antoine : nombre de billes disponibles entre le niveau
+et le nombre de points à faire, en haut ; l'endroit d'où tombe la
+bille se déplace de gauche à droite au doigt pour choisir le point
+de chute (rail visible, flèches ◀ ▶, limites 60-480). L'Auto lance
+depuis la position choisie.
