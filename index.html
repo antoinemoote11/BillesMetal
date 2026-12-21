@@ -266,7 +266,7 @@ function scoreBall(ball,pts,hx){
   burst(hx,798,METALS[ball.metal].main,12+pts*6);
   popup(hx,758,'+'+pts,pts===5?'#ffd94a':pts===2?'#a8ffd8':pts===1?'#dfe8f5':'#ff9a8a');
   if(score>=goal){
-    level++;score=0;goal=Math.min(25,8+level*2);stock+=10;balls=[];releaseQueue=[];
+    level++;score=0;goal=Math.min(25,8+level*2);stock+=15;balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});
     layoutLevel();persist();levelUpUntil=performance.now()+1900;
   }
@@ -597,14 +597,14 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v38',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v39',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('NIVEAU '+level,270,452);
     ctx.fillStyle='#fff';ctx.font='600 20px system-ui,sans-serif';
     ctx.fillText('Objectif : '+goal+' pts',270,492);
-    ctx.fillStyle='#f0d68c';ctx.fillText('+10 billes !',270,528);
+    ctx.fillStyle='#f0d68c';ctx.fillText('+15 billes !',270,528);
   }
   ctx.restore();
 }
@@ -654,7 +654,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=38',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=39',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

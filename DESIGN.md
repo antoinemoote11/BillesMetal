@@ -258,3 +258,7 @@ retenter des simulations. Lanceur calé au-dessus d'une zone,
 23,5 en automatique sans viser). L'exploit du +2 est donc
 largement neutralisé par la rangée de U ; viser donne un petit
 avantage, pas une machine à points.
+
+## V39 : recharge +15 billes par niveau gagné
+Choix d'Antoine après les simulations v38 : recharge montée de
++10 à +15 billes par niveau gagné, annoncée « +15 billes ! ».
