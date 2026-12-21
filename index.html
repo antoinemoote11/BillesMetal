@@ -24,8 +24,8 @@ const METALS=[
   {name:'Or',main:'#d8b23e',light:'#fff0b0',dark:'#8a6a14',label:'MILIEU'},
   {name:'Cuivre',main:'#be763e',light:'#ffc79a',dark:'#71401c',label:'DROITE'}
 ];
-const GATES=[95,270,445];
-const BUTTONS=GATES.map((x,i)=>({x:x-78,y:843,w:156,h:96,metal:i}));
+const GATES=[270];
+const BUTTONS=[{x:110,y:843,w:320,h:96,metal:1}];
 let save={level:1,total:0};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
 let level=save.level,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
@@ -91,12 +91,14 @@ function segInRect(seg,rc){
     if(x>rc[0]&&x<rc[2]&&y>rc[1]&&y<rc[3])return true;}
   return false;}
 function miniRamps(r){
-  const ramps=[];
+  // Entrée unique au centre : les U s'élargissent rangée après rangée,
+  // la première rangée laisse un passage central qui partage la bille.
+  const counts=[2,4,5,6,6,6,6,6],ramps=[];
   for(let row=0;row<8;row++){
-    const y=228+row*64,off=row%2?41:0;
-    for(let col=0;col<6;col++){
-      if(r()<0.18)continue;
-      const x=64+off+col*82+(r()*8-4),rad=15+r()*3,pts=[];
+    const y=228+row*64,n=counts[row];
+    for(let col=0;col<n;col++){
+      if(row>0&&r()<0.14)continue;
+      const x=270+(col-(n-1)/2)*82+(r()*8-4),rad=15+r()*3,pts=[];
       for(let i=0;i<=10;i++){
         const a=Math.PI-(i/10)*Math.PI;
         pts.push([x+Math.cos(a)*rad,y+Math.sin(a)*rad*0.42]);
@@ -159,7 +161,7 @@ function spawn(metal,x,y,vx,vy,bonus,noCap,immune){
 function spawnFromGate(i){
   const now=performance.now();if(now-lastSpawn<340||now<levelUpUntil)return;
   lastSpawn=now;pressed=i;pressedAt=now;
-  spawn(i,GATES[i]+(Math.random()*8-4),150,Math.random()*44-22,70,false);
+  spawn(1,270+(Math.random()*10-5),150,Math.random()*70-35,70,false);
 }
 function popup(x,y,text,color){popups.push({x:x,y:y,text:text,color:color||'#f0d68c',until:performance.now()+1100});}
 function burst(x,y,color,n){
@@ -415,7 +417,7 @@ function draw(){
   rr(18,99,504,727,19);ctx.strokeStyle='rgba(150,170,200,.4)';ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle='#40506c';rr(18,99,12,727,6);ctx.fill();rr(510,99,12,727,6);ctx.fill();
   // guides pointillés
-  GATES.forEach((x,i)=>{ctx.fillStyle=METALS[i].main;ctx.globalAlpha=0.55;
+  GATES.forEach((x,i)=>{ctx.fillStyle=METALS[1].main;ctx.globalAlpha=0.55;
     for(let y=164;y<214;y+=14){ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill();}ctx.globalAlpha=1;});
   // rampes + plots + moulin
   L.ramps.forEach(r=>drawRamp(r));
@@ -483,21 +485,21 @@ function draw(){
   ctx.globalAlpha=1;ctx.font='800 17px system-ui,sans-serif';ctx.textAlign='center';
   popups.forEach(p=>{ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y-(1100-(p.until-now))/28);});
   // entrées
-  GATES.forEach((x,i)=>{const m=METALS[i];
+  GATES.forEach((x,i)=>{const m=METALS[1];
     rr(x-31,111,62,12,6);ctx.fillStyle='#40506c';ctx.fill();
     ctx.beginPath();ctx.moveTo(x-29,123);ctx.lineTo(x+29,123);ctx.lineTo(x+12,156);ctx.lineTo(x-12,156);ctx.closePath();
     ctx.fillStyle='#1c263c';ctx.fill();ctx.strokeStyle=m.main;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.ellipse(x,123,29,6,0,0,7);ctx.fillStyle='#0a101e';ctx.fill();ctx.stroke();
-    drawBall(x,125,10,i);});
+    drawBall(x,125,10,1);});
   // boutons
-  BUTTONS.forEach((btn,i)=>{const m=METALS[i],active=pressed===i&&now-pressedAt<220;
+  BUTTONS.forEach((btn,i)=>{const m=METALS[1],active=now-pressedAt<220;
     rr(btn.x,btn.y+(active?4:0),btn.w,btn.h,19);
-    ctx.fillStyle=i===1?'#3a321e':'#1c263c';ctx.fill();
+    ctx.fillStyle='#3a321e';ctx.fill();
     ctx.strokeStyle=active?'#fff':m.main;ctx.lineWidth=active?3.5:2.5;ctx.stroke();
-    drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
-    ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
-    ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v22',522,952);
+    drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
+    ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
+    ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v23',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -519,7 +521,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(i>=0)spawnFromGate(i);
 });
 window.addEventListener('keydown',e=>{
-  const map={ArrowLeft:0,ArrowDown:1,ArrowRight:2,'1':0,'2':1,'3':2};
+  const map={ArrowLeft:0,ArrowDown:0,ArrowRight:0,' ':0};
   if(e.key in map)spawnFromGate(map[e.key]);
 });
 let last=performance.now();
@@ -537,7 +539,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=22',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=23',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

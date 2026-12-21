@@ -151,3 +151,10 @@ Demande d'Antoine : au minimum une bille d'espace entre les U, et des
 billes qui glissent plus facilement dessus. Grille régulière à faible
 jitter (espace garanti > 40), U moins profond, frottement de roulement
 quasi supprimé. Répartition simulée des zones : 19 / 9 / 17.
+
+## V23 : bille dorée unique
+Demande d'Antoine : supprimer les boules grise (argent) et cuivrée en
+haut, ne garder que la dorée, et adapter les U. Entrée unique au
+centre, un seul gros bouton LÂCHER. Les U s'élargissent rangée après
+rangée (2, 4, 5 puis 6), première rangée avec passage central.
+Répartition simulée des zones depuis le centre : 19 / 12 / 13.
