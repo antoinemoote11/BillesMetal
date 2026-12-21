@@ -29,7 +29,7 @@ const BUTTONS=[{x:110,y:843,w:320,h:96,metal:1}];
 let save={level:1,total:0,stock:50};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
 if(save.stock===undefined)save.stock=50;
-let level=save.level,stock=save.stock,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
+let level=save.level,stock=save.stock,score=0,goal=Math.min(25,8+level*2),balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
 let autoMode=false,autoNext=0,jumpDir=1;
 const AUTO_BTN={x:34,y:111,w:104,h:46};
@@ -198,7 +198,7 @@ function scoreBall(ball,pts,hx){
   burst(hx,798,METALS[ball.metal].main,12+pts*6);
   popup(hx,758,'+'+pts,pts===5?'#ffd94a':pts===1?'#dfe8f5':'#ff9a8a');
   if(score>=goal){
-    level++;score=0;goal=8+level*2;stock+=10;balls=[];releaseQueue=[];
+    level++;score=0;goal=Math.min(25,8+level*2);stock+=10;balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});
     layoutLevel();persist();levelUpUntil=performance.now()+1900;
   }
@@ -520,7 +520,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v28',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v29',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -558,15 +558,15 @@ function frame(now){
   draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__billes={spawnFromGate:spawnFromGate,
-  setLevel:n=>{level=n;stock=50;score=0;goal=8+level*2;balls=[];releaseQueue=[];
+window.__billes={spawnFromGate:spawnFromGate,setGoal:g=>{goal=g;},
+  setLevel:n=>{level=n;stock=50;score=0;goal=Math.min(25,8+level*2);balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});layoutLevel();},getState:()=>({level:level,stock:stock,score:score,goal:goal,balls:balls.length,
   holes:L.holes,tourbillon:reservoirs.tourbillon.stored.length,vortex:L.vortex,filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,centers:L.centers,mirror:L.mirror,caps:L.caps,ramps:L.ramps.length})};
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=28',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=29',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

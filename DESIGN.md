@@ -185,3 +185,11 @@ l'écran de passage de niveau. Simulation : niveau 4 atteint avec
 Demande d'Antoine : une bille coincée doit sauter à gauche ou à
 droite, en alternant une fois sur deux. Le sens du saut bascule à
 chaque déblocage, dans tout le jeu.
+
+## V29 : objectif plafonné à 25 pts
+Demande d'Antoine : bloquer les niveaux à 25 pts (objectif 10, 12,
+14... plafonné à 25 dès le niveau 9). Simulation demandée : 20
+niveaux, objectif forcé à 25 pts, 5 parties soit 100 niveaux.
+Moyenne : 25,9 billes par niveau pour atteindre 25 pts (min 7,
+max 50 ; certains tracés funnelent vers le +5). Avec la recharge
++10, le stock fond donc d'environ 16 billes par niveau au plafond.
