@@ -175,3 +175,8 @@ départ à 50. Compteur à droite de la boule dorée (Auto à gauche),
 chaque lancement manuel ou auto consomme une bille, stock sauvegardé
 sur le téléphone, à zéro l'Auto s'arrête et « Plus de billes ! »
 s'affiche. Règle de recharge à décider avec Antoine.
+
+## V27 : recharge +10 par niveau
+Choix d'Antoine : +10 billes à chaque niveau gagné, annoncé sur
+l'écran de passage de niveau. Simulation : niveau 4 atteint avec
+24 billes restantes sur les 50 de départ.
