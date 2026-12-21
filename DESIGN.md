@@ -82,3 +82,10 @@ vraiment sur la planche.
 Immunité par réservoir : une bille libérée ne peut pas être recapturée par
 le réservoir qui vient de la libérer tant qu'elle n'est pas sortie de sa
 zone (remplace le minuteur qui pouvait expirer trop tôt).
+
+## V12 : bascule supprimée
+À la demande d'Antoine : la bascule bugue trop, elle est retirée du jeu.
+Elle sera remplacée par autre chose plus tard. Antoine adore l'animation
+des billes qui disparaissent avec un petit mouvement à la capture.
+Direction visuelle demandée : 2.5D, fond joli et animé, qualité.
+Maquettes ciel / espace / océan dans visuels-25d/, choix en attente.

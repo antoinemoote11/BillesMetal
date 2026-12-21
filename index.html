@@ -75,7 +75,7 @@ function makeLayout(lv){
     return {name:'Circuit de départ',mirror:false,centers:centers,
       ramps:[[45,232,315,272],[110,332,315,368],[450,462,120,505],
         [320,540,175,578],[175,620,335,658],[145,728,330,765],
-        [365,752,495,718],[505,205,395,252]],
+        [505,205,395,252]],
       basculeSeg:[365,752,495,718],
       pegs:[[345,300],[128,528],[180,205],[270,222],[90,640],[455,620],[270,700],[180,455],[380,455],[90,380]],
       wheel:{x:270,y:415,dir:1,speed:1.3},palette:PALETTES[0],
@@ -88,8 +88,7 @@ function makeLayout(lv){
     const pick=a=>a[Math.floor(r()*a.length)];
     const centers={filet:pick([120,270,420]),tube:pick([88,270,452]),bascule:pick([110,270,430])};
     const rects=[[centers.filet-72,268,centers.filet+72,432],
-                 [centers.tube-48,505,centers.tube+48,725],
-                 [centers.bascule-72,672,centers.bascule+72,790]];
+                 [centers.tube-48,505,centers.tube+48,725]];
     const clampX=x=>Math.max(42,Math.min(498,x));
     const ramps=[];
     // rampe d'alimentation du filet
@@ -100,12 +99,9 @@ function makeLayout(lv){
     dir=r()<0.5?-1:1;
     ramps.push([clampX(centers.tube-dir*(160+r()*90)),436+r()*12,
                 centers.tube-dir*(22+r()*16),490+r()*8]);
-    // planche de bascule, pente au hasard
-    const bc=centers.bascule,bs=r()<0.5?1:-1;
-    const basculeSeg=[bc-65,bs>0?752:718,bc+65,bs>0?718:752];
-    ramps.push(basculeSeg);
-    // rampe du bas vers le trou, du côté opposé à la bascule si possible
-    const bd=bc<270?1:-1;
+    const basculeSeg=[0,0,0,0];
+    // rampe du bas vers le trou
+    const bd=r()<0.5?1:-1;
     ramps.push([bd>0?478:62,728+r()*12,bd>0?352:188,760+r()*8]);
     // rampes libres par bandes horizontales
     const bands=[318,398,562,638];
@@ -273,7 +269,6 @@ function step(dt){
           if(capture('tube',b))continue;
           const dir=L.centers.tube<270?1:-1;
           b.y=738;b.vx=dir*235;b.vy=0;b.noCapture=0.6;}
-        if(b.immune!=='bascule'&&Math.abs(b.x-L.centers.bascule)<54&&b.y>700&&b.y<736&&b.vy>60&&speed<450&&capture('bascule',b))continue;
       }
       if(b.y>845)b.dead=true;
       if(speed<60&&b.y<780){b.stuck+=sdt;if(b.stuck>1.4){b.stuck=0;b.stuckCount++;
@@ -375,12 +370,6 @@ function draw(){
   rr(tc-33,700,66,16,6);ctx.fillStyle='#c49660';ctx.fill();
   ctx.beginPath();ctx.moveTo(tc-6,704);ctx.lineTo(tc+6,704);ctx.lineTo(tc,713);ctx.closePath();ctx.fillStyle='#4e3420';ctx.fill();
   badge(tc,734,'TUBE  '+t.stored.length+'/'+t.cap,'#7fbec8');
-  // bascule : billes stockées + pivot
-  const bs=reservoirs.bascule,bc=L.centers.bascule;
-  ctx.fillStyle='#40506c';rr(bc-47,774,95,13,6);ctx.fill();
-  ctx.beginPath();ctx.moveTo(bc,739);ctx.lineTo(bc-20,778);ctx.lineTo(bc+20,778);ctx.closePath();ctx.fillStyle='#4c5c7a';ctx.fill();
-  bs.stored.forEach((m,i)=>{const x=bc-32+i*30;drawBall(x,basculeY(x)-12,11,m);});
-  badge(bc,688,'BASCULE '+bs.stored.length+'/'+bs.cap,'#96be96');
   // sol + trou
   ctx.beginPath();ctx.moveTo(28,789);ctx.lineTo(218,811);ctx.lineTo(218,826);ctx.lineTo(28,826);ctx.closePath();ctx.fillStyle='#283652';ctx.fill();
   ctx.beginPath();ctx.moveTo(512,789);ctx.lineTo(322,811);ctx.lineTo(322,826);ctx.lineTo(512,826);ctx.closePath();ctx.fill();
@@ -409,7 +398,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v11',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v12',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -449,7 +438,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=11',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=12',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }
