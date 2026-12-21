@@ -81,7 +81,7 @@ bindBtn('btn-bye-back',()=>{hideEl(byeEl);showEl(menuEl);});
 bindBtn('btn-pub',()=>{stock+=50;persist();refreshShop();
   const fb=document.getElementById('shop-feedback');
   if(fb)fb.textContent='+50 billes ajoutées ! (pub de test)';});
-if(splashEl&&splashEl.addEventListener){splashEl.addEventListener('pointerdown',hideSplash);setTimeout(hideSplash,3000);}
+if(splashEl&&splashEl.addEventListener){splashEl.addEventListener('pointerdown',hideSplash);setTimeout(hideSplash,1500);}
 const W=540,H=960,BALL_R=10.5,GRAV=2100;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const METALS=[
@@ -98,6 +98,7 @@ let level=save.level,stock=save.stock,score=0,goal=Math.min(25,8+level*2),balls=
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
 let autoMode=false,autoNext=0,jumpDir=1;
 const AUTO_BTN={x:34,y:111,w:104,h:46};
+const MENU_BTN={x:34,y:165,w:104,h:42};
 const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
 const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,2:0,5:0}};
 const reservoirs={
@@ -476,8 +477,7 @@ function draw(){
   // HUD
   rr(18,17,504,71,17);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.22)';ctx.stroke();
   ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';
-  ctx.font='800 23px system-ui,sans-serif';ctx.fillText('NIVEAU '+level,38,42);
-  ctx.font='400 14px system-ui,sans-serif';ctx.fillStyle='#b9c6dc';ctx.fillText(L.name+' · '+['Ciel','Espace','Océan'][(level-1)%3],38,68);
+  ctx.font='800 26px system-ui,sans-serif';ctx.fillText('NIVEAU '+level,38,54);
   rr(305,25,196,44,22);ctx.fillStyle='rgba(10,16,30,.9)';ctx.fill();ctx.strokeStyle='#d8b23e';ctx.lineWidth=2;ctx.stroke();
   drawBall(334,47,13,1);ctx.fillStyle='#f0d68c';ctx.font='800 24px system-ui,sans-serif';ctx.textAlign='center';
   ctx.fillText(score+' / '+goal,430,48);
@@ -570,6 +570,13 @@ function draw(){
   ctx.fillStyle=autoMode?'#d8ffe4':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';
   ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText('Auto',AUTO_BTN.x+42,AUTO_BTN.y+24);
+  // bouton Menu, sous le bouton Auto
+  rr(MENU_BTN.x,MENU_BTN.y,MENU_BTN.w,MENU_BTN.h,21);
+  ctx.fillStyle='#1c263c';ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2.2;ctx.stroke();
+  ctx.fillStyle='#eef1f7';ctx.font='800 19px system-ui,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('Menu',MENU_BTN.x+MENU_BTN.w/2,MENU_BTN.y+22);
   // compteur de billes disponibles, à droite de la boule dorée
   rr(402,111,104,46,23);ctx.fillStyle='#1c263c';ctx.fill();
   ctx.strokeStyle=stock>0?'#d8b23e':'#ff8a7a';ctx.lineWidth=2.2;ctx.stroke();
@@ -585,7 +592,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v31',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v32',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -604,6 +611,8 @@ window.addEventListener('resize',resize);resize();
 canvas.addEventListener('pointerdown',e=>{
   const r=canvas.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  if(x>=MENU_BTN.x&&x<=MENU_BTN.x+MENU_BTN.w&&y>=MENU_BTN.y&&y<=MENU_BTN.y+MENU_BTN.h){
+    autoMode=false;showEl(menuEl);return;}
   if(x>=AUTO_BTN.x&&x<=AUTO_BTN.x+AUTO_BTN.w&&y>=AUTO_BTN.y&&y<=AUTO_BTN.y+AUTO_BTN.h){
     autoMode=!autoMode;
     if(autoMode){spawnFromGate(0);autoNext=performance.now()+5000;}
@@ -631,7 +640,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=31',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=32',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

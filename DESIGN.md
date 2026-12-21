@@ -211,3 +211,9 @@ Boutique / Quitter. Boutique avec une case « Pub » qui donne
 50 billes ; pour les tests, chaque clic donne +50 billes sans pub
 réelle, stock sauvegardé. Quitter affiche un écran d'au revoir avec
 retour au menu (une PWA ne peut pas se fermer elle-même).
+
+## V32 : bouton Menu en partie, splash raccourci
+Demandes d'Antoine : supprimer le texte « Circuit généré... » du
+HUD, bouton « Menu » en partie (sous Auto, coupe l'Auto) pour
+retourner au menu quand on veut, temps de l'image de lancement
+divisé par deux (1,5 s).
