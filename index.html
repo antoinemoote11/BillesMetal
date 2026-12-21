@@ -44,35 +44,16 @@ const reservoirs={
 // aucun croisement de rampes, écart minimal 34, pentes toujours descendantes,
 // plots jamais sur une rampe ni dans un réservoir. Le circuit peut aussi
 // être inversé en miroir, les réservoirs changent alors de côté.
-// Quatre archétypes de circuits, en rotation : deux niveaux de suite ne se
-// ressemblent jamais. Chaque archétype place les réservoirs ailleurs et
-// dessine un autre trajet de rampes. La planche de bascule est à l'indice 6.
-const TEMPLATES=[
- {name:'Circuit classique',centers:{filet:420,tube:88,bascule:430},wheel:[270,415],
-  pegs:[[345,300],[128,528],[180,205],[270,222]],
-  ramps:[[45,232,315,272],[110,332,315,368],[450,462,120,505],
-    [320,540,175,578],[175,620,335,658],[145,728,330,765],
-    [365,752,495,718],[505,205,395,252]]},
- {name:'Filet central',centers:{filet:270,tube:88,bascule:430},wheel:[120,400],
-  pegs:[[270,222],[150,528],[400,300],[455,620]],
-  ramps:[[45,232,200,268],[495,232,340,268],[420,470,150,505],
-    [120,590,330,625],[420,665,240,695],[145,728,330,765],
-    [365,752,495,718],[270,198,270,228]]},
- {name:'Tube central',centers:{filet:420,tube:270,bascule:110},wheel:[140,415],
-  pegs:[[345,300],[180,205],[455,620],[90,640]],
-  ramps:[[45,232,315,272],[110,332,315,368],[450,462,300,500],
-    [60,590,185,622],[480,590,355,622],[120,675,230,700],
-    [175,752,45,718],[505,205,395,252],[420,675,310,700],[480,740,360,768]]},
- {name:'Bascule centrale',centers:{filet:120,tube:452,bascule:270},wheel:[405,415],
-  pegs:[[195,300],[360,205],[90,620],[455,528]],
-  ramps:[[495,232,225,272],[430,332,225,368],[90,462,390,498],
-    [405,575,210,610],[150,650,340,682],[45,728,165,760],
-    [205,752,335,718],[35,205,145,252],[495,728,375,760]]}
-];
-const EXTRA_RAMPS=[[70,402,205,430],[335,402,470,430],[70,662,200,688],[340,662,470,688]];
+// Vrai générateur procédural : chaque niveau est construit depuis une
+// graine (le numéro du niveau). Positions des réservoirs, nombre, longueur,
+// pente et sens des rampes, moulin, plots, capacités et teinte sont tirés
+// au hasard, puis le tracé est validé (aucun croisement, écart minimal,
+// aucune rampe dans un réservoir). Tracé invalide = régénéré.
+const EXTRA_RAMPS=[];
 const WALLS=[[28,110,28,800],[512,110,512,800],[28,789,218,811],[512,789,322,811]];
 const PALETTES=[['#182642','#1a2642','#12203a'],['#14263a','#16303e','#0f2030'],
-  ['#221e3e','#26224a','#181430'],['#2a1e30','#33253a','#1e1626'],['#122e2a','#173832','#0e2420']];
+  ['#221e3e','#26224a','#181430'],['#2a1e30','#33253a','#1e1626'],['#122e2a','#173832','#0e2420'],
+  ['#2e2414','#38301a','#241c0e'],['#142a1e','#1a3628','#0e2016']];
 let L=null,pegs=[];
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
   let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;
@@ -84,55 +65,92 @@ function segDist(s1,s2){const a=s1.slice(0,2),b=s1.slice(2),c=s2.slice(0,2),d=s2
   const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
   if(o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0)return 0;
   return Math.min(ptSeg(a[0],a[1],c,d),ptSeg(b[0],b[1],c,d),ptSeg(c[0],c[1],a,b),ptSeg(d[0],d[1],a,b));}
+function segInRect(seg,rc){
+  for(let t=0;t<=1;t+=0.05){const x=seg[0]+(seg[2]-seg[0])*t,y=seg[1]+(seg[3]-seg[1])*t;
+    if(x>rc[0]&&x<rc[2]&&y>rc[1]&&y<rc[3])return true;}
+  return false;}
 function makeLayout(lv){
-  for(let attempt=0;attempt<80;attempt++){
-    const r=rng(lv*7919+attempt*104729);
-    const tpl=TEMPLATES[lv===1?0:(lv+1)%4];
-    const mirror=lv>1&&Math.floor((lv-2)/4)%2===1, jit=lv>1?Math.max(0,1-attempt*0.15):0;
-    const tx=x=>mirror?540-x:x;
-    const ramps=tpl.ramps.map(seg=>{
-      let p=seg.map((v,i)=>v+(jit?(r()*2-1)*(i%2?7:14)*jit:0));
-      p=[Math.max(38,Math.min(502,p[0])),Math.max(190,Math.min(775,p[1])),
-         Math.max(38,Math.min(502,p[2])),Math.max(190,Math.min(775,p[3]))];
-      if(Math.abs(p[3]-p[1])<26)p[3]=p[1]+(p[3]>=p[1]?26:-26);
-      return [tx(p[0]),p[1],tx(p[2]),p[3]];
-    });
-    const centers={filet:tx(tpl.centers.filet),tube:tx(tpl.centers.tube),bascule:tx(tpl.centers.bascule)};
+  if(lv===1){
+    const centers={filet:420,tube:88,bascule:430};
+    return {name:'Circuit de départ',mirror:false,centers:centers,
+      ramps:[[45,232,315,272],[110,332,315,368],[450,462,120,505],
+        [320,540,175,578],[175,620,335,658],[145,728,330,765],
+        [365,752,495,718],[505,205,395,252]],
+      basculeSeg:[365,752,495,718],
+      pegs:[[345,300],[128,528],[180,205],[270,222],[90,640],[455,620],[270,700],[180,455],[380,455],[90,380]],
+      wheel:{x:270,y:415,dir:1,speed:1.3},palette:PALETTES[0],
+      caps:{filet:6,tube:5,bascule:3},
+      walls:[[357,282,357,420],[483,282,483,420],[49,520,69,560],[127,520,107,560],
+             [59,552,59,716],[117,552,117,716],[55,716,121,716]]};
+  }
+  for(let attempt=0;attempt<200;attempt++){
+    const r=rng(lv*1000003+attempt*7919);
+    const pick=a=>a[Math.floor(r()*a.length)];
+    const centers={filet:pick([120,270,420]),tube:pick([88,270,452]),bascule:pick([110,270,430])};
     const rects=[[centers.filet-72,268,centers.filet+72,432],
                  [centers.tube-48,505,centers.tube+48,725],
                  [centers.bascule-72,672,centers.bascule+72,790]];
-    const wheel={x:tx(tpl.wheel[0])+(jit?(r()*2-1)*18*jit:0),
-      y:tpl.wheel[1]+(jit?(r()*2-1)*10*jit:0),
-      dir:lv===1?1:(r()<0.5?-1:1),speed:lv===1?1.3:1.05+r()*0.55};
-    // le moulin doit rester loin de toute rampe (pale + bille de passage)
-    if(ramps.some(seg=>ptSeg(wheel.x,wheel.y,seg.slice(0,2),seg.slice(2))<46))continue;
-    const extraCount=lv>=6?2:lv>=3?1:0;
-    const extras=EXTRA_RAMPS.slice().sort(()=>r()-0.5);
-    for(const e of extras){
-      if(ramps.length>=tpl.ramps.length+extraCount)break;
-      const seg=[tx(e[0]),e[1],tx(e[2]),e[3]];
-      const inRect=rects.some(rc=>seg[0]>rc[0]-20&&seg[0]<rc[2]+20&&seg[1]>rc[1]-20&&seg[1]<rc[3]+20);
-      if(!inRect&&ptSeg(wheel.x,wheel.y,seg.slice(0,2),seg.slice(2))>=56&&ramps.every(o=>segDist(seg,o)>=36))ramps.push(seg);
+    const clampX=x=>Math.max(42,Math.min(498,x));
+    const ramps=[];
+    // rampe d'alimentation du filet
+    let dir=r()<0.5?-1:1;
+    ramps.push([clampX(centers.filet-dir*(150+r()*90)),202+r()*12,
+                centers.filet-dir*(25+r()*20),256+r()*8]);
+    // rampe d'alimentation du tube
+    dir=r()<0.5?-1:1;
+    ramps.push([clampX(centers.tube-dir*(160+r()*90)),436+r()*12,
+                centers.tube-dir*(22+r()*16),490+r()*8]);
+    // planche de bascule, pente au hasard
+    const bc=centers.bascule,bs=r()<0.5?1:-1;
+    const basculeSeg=[bc-65,bs>0?752:718,bc+65,bs>0?718:752];
+    ramps.push(basculeSeg);
+    // rampe du bas vers le trou, du côté opposé à la bascule si possible
+    const bd=bc<270?1:-1;
+    ramps.push([bd>0?478:62,728+r()*12,bd>0?352:188,760+r()*8]);
+    // rampes libres par bandes horizontales
+    const bands=[318,398,562,638];
+    for(const by of bands){
+      const count=r()<0.3?2:1;
+      for(let n=0;n<count;n++){
+        for(let tries=0;tries<60;tries++){
+          const len=count===2?100+r()*80:130+r()*130;
+          const x=42+r()*(498-42-len),dy=(40+r()*22)*(r()<0.5?1:-1);
+          const seg=dy>0?[x,by,x+len,by+dy]:[x,by-dy,x+len,by];
+          if(rects.some(rc=>segInRect(seg,[rc[0]-6,rc[1]-6,rc[2]+6,rc[3]+6])))continue;
+          if(ramps.some(o=>segDist(seg,o)<34))continue;
+          ramps.push(seg);break;
+        }
+      }
     }
+    if(ramps.length<8)continue;
     let valid=true;
     for(let i=0;i<ramps.length&&valid;i++){
-      if(Math.abs(ramps[i][3]-ramps[i][1])<24)valid=false;
-      for(let j=i+1;j<ramps.length;j++)if(segDist(ramps[i],ramps[j])<34){valid=false;break;}
+      if(Math.abs(ramps[i][3]-ramps[i][1])<22)valid=false;
+      for(let j=i+1;j<ramps.length;j++)if(segDist(ramps[i],ramps[j])<32){valid=false;break;}
     }
     if(!valid)continue;
-    const pegList=tpl.pegs.map(p=>[tx(p[0]),p[1]]);
-    let guard=0;
-    while(pegList.length<10&&guard++<300){
-      const x=65+r()*410,y=195+r()*500;
+    // moulin dans un espace libre
+    let wheel=null;
+    for(let tries=0;tries<120&&!wheel;tries++){
+      const x=85+r()*370,y=350+r()*150;
+      if(rects.some(rc=>x>rc[0]-40&&x<rc[2]+40&&y>rc[1]-40&&y<rc[3]+40))continue;
+      if(ramps.some(seg=>ptSeg(x,y,seg.slice(0,2),seg.slice(2))<54))continue;
+      wheel={x:x,y:y,dir:r()<0.5?-1:1,speed:1.05+r()*0.6};
+    }
+    if(!wheel)continue;
+    const pegList=[];let guard=0;
+    while(pegList.length<7&&guard++<400){
+      const x=60+r()*420,y=195+r()*520;
       if(ramps.some(seg=>ptSeg(x,y,seg.slice(0,2),seg.slice(2))<38))continue;
       if(rects.some(rc=>x>rc[0]-14&&x<rc[2]+14&&y>rc[1]-14&&y<rc[3]+14))continue;
-      if(Math.hypot(x-wheel.x,y-wheel.y)<64)continue;
+      if(Math.hypot(x-wheel.x,y-wheel.y)<62)continue;
       if(pegList.some(p=>Math.hypot(x-p[0],y-p[1])<46))continue;
       pegList.push([x,y]);
     }
-    return {name:tpl.name,ramps:ramps,pegs:pegList,centers:centers,mirror:mirror,wheel:wheel,palette:PALETTES[(lv-1)%PALETTES.length],
-      caps:lv===1?{filet:6,tube:5,bascule:3}
-        :{filet:5+Math.floor(r()*3),tube:4+Math.floor(r()*3),bascule:3},
+    return {name:'Circuit généré n°'+lv,mirror:false,centers:centers,ramps:ramps,
+      basculeSeg:basculeSeg,pegs:pegList,wheel:wheel,
+      palette:PALETTES[Math.floor(r()*PALETTES.length)],
+      caps:{filet:5+Math.floor(r()*3),tube:4+Math.floor(r()*3),bascule:3},
       walls:[[centers.filet-63,282,centers.filet-63,420],[centers.filet+63,282,centers.filet+63,420],
              [centers.tube-39,520,centers.tube-19,560],[centers.tube+39,520,centers.tube+19,560],
              [centers.tube-29,552,centers.tube-29,716],[centers.tube+29,552,centers.tube+29,716],
@@ -140,7 +158,7 @@ function makeLayout(lv){
   }
   return makeLayout(1);
 }
-function basculeY(x){const seg=L.ramps[6];
+function basculeY(x){const seg=L.basculeSeg;
   const t=Math.max(0,Math.min(1,(x-seg[0])/((seg[2]-seg[0])||1)));
   return seg[1]+(seg[3]-seg[1])*t;}
 function layoutLevel(){
@@ -255,8 +273,8 @@ function step(dt){
         if(Math.abs(b.x-L.centers.bascule)<54&&b.y>700&&b.y<744&&b.vy>0&&speed<450&&capture('bascule',b))continue;
       }
       if(b.y>845)b.dead=true;
-      if(speed<20&&b.y<780){b.stuck+=sdt;if(b.stuck>2.2){b.stuck=0;b.stuckCount++;
-        if(b.stuckCount>3)b.dead=true;else{b.vx+=(Math.random()<0.5?-1:1)*150;b.vy-=190;}}}
+      if(speed<60&&b.y<780){b.stuck+=sdt;if(b.stuck>1.4){b.stuck=0;b.stuckCount++;
+        if(b.stuckCount>5)b.dead=true;else{b.vx+=(b.x<270?1:-1)*180;b.vy-=240;}}}
       else b.stuck=0;
     }
     // collisions bille/bille
@@ -388,7 +406,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v8',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v9',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -423,12 +441,12 @@ requestAnimationFrame(frame);
 window.__billes={spawnFromGate:spawnFromGate,
   setLevel:n=>{level=n;score=0;goal=8+level*2;balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});layoutLevel();},getState:()=>({level:level,score:score,goal:goal,balls:balls.length,
-  filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,mirror:L.mirror,caps:L.caps,ramps:L.ramps.length})};
+  filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,centers:L.centers,mirror:L.mirror,caps:L.caps,ramps:L.ramps})};
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=8',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=9',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

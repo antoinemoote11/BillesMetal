@@ -64,3 +64,10 @@ le tube plein/en vidange et y restaient coincées. Couvercles physiques en
 pente sur le tube et le filet quand ils sont pleins ou se vident : les
 billes en trop roulent dessus et continuent. Filet de sécurité : aucune
 bille ne peut rester dans le verre du tube.
+
+## Vrai générateur procédural v9 (retour d'Antoine)
+Fini les archétypes en rotation. Chaque niveau >= 2 est construit depuis
+une graine : positions des réservoirs, rampes d'alimentation, rampes libres
+par bandes (nombre, longueur, pente, sens), planche de bascule, moulin,
+plots, capacités, teinte. Validation géométrique avant acceptation et
+anti-blocage renforcé. Testé en simulation niveaux 1 à 8.
