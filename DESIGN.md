@@ -52,3 +52,8 @@ rotation (classique, filet central, tube central, bascule centrale) :
 réservoirs placés ailleurs, trajet de rampes différent, nom du circuit
 affiché sous le niveau. Miroir tous les quatre niveaux, décalages, plots,
 moulin, capacités et teinte restent procéduraux et validés.
+
+## Correctif v7 (retour d'Antoine)
+Billes traversant le tube après la cascade du filet : capture élargie à
+toute la largeur de l'entonnoir, et tube entièrement physique (entonnoir,
+verre et trappe sont des parois). Tube plein = la bille rebondit.
