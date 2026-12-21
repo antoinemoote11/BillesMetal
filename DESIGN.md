@@ -39,3 +39,9 @@ Validé par Antoine le 21 déc. 2026 à partir de la maquette B.
 - Validation avant acceptation d'un tracé : aucun croisement, écart minimal
   entre rampes, pentes descendantes, plots hors rampes et réservoirs.
   Tracé invalide = régénéré avec une autre graine.
+
+## Correctif v5 (capture d'écran d'Antoine, niveau 2 miroir)
+- Bille coincée dans le moulin : pales raccourcies, moulin éloigné des rampes
+  par validation, impulsion réduite.
+- Bille stockée sous la planche de la bascule en miroir : hauteur calculée
+  sur la pente réelle de la planche, à l'affichage comme à la libération.
