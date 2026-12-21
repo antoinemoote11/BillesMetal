@@ -101,3 +101,10 @@ Antoine a dessiné le système de rampes qu'il veut : de longs serpentins
 ondulés qui traversent l'écran, sens alterné, chute au bout. Toutes les
 rampes sont maintenant des courbes (physique et dessin suivent la courbe),
 générées par le procédural et tronquées avant les réservoirs.
+
+## V15 : pièges retirés, seulement les courbes
+Demande d'Antoine : enlever les pièges pour l'instant, seulement les
+courbes. Filet, tube, moulin et plots retirés ; 6 serpentins pleine
+largeur générés par le procédural, pentes franches pour ne pas coincer
+les billes dans les ondulations. Code des réservoirs gardé derrière
+TRAPS=false pour pouvoir les remettre plus tard.
