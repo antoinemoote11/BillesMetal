@@ -89,3 +89,9 @@ Elle sera remplacée par autre chose plus tard. Antoine adore l'animation
 des billes qui disparaissent avec un petit mouvement à la capture.
 Direction visuelle demandée : 2.5D, fond joli et animé, qualité.
 Maquettes ciel / espace / océan dans visuels-25d/, choix en attente.
+
+## V13 : fonds 2.5D animés, arrière-plan seulement
+Précision d'Antoine : on garde nos billes, rampes et réservoirs actuels.
+Seul le fond change : ciel / espace / océan en rotation selon le niveau,
+parallaxe animée (nuages et îles, étoiles et planètes, bulles et coraux),
+voile sombre léger pour la lisibilité du parcours.
