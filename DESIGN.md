@@ -234,3 +234,10 @@ Choix d'Antoine : une bille qui disparaît après ses sauts de
 déblocage retourne dans les billes disponibles (+1 au stock,
 sauvegardé, message « Bille récupérée +1 »), plutôt qu'un
 relancement automatique.
+
+## V36 : lanceur automatique, question de timing
+Antoine a repéré l'exploit : caler le lanceur au-dessus d'un +2
+farm les points. Choix : le lanceur bouge tout seul de gauche à
+droite sur son rail (150 px/s, rebond aux extrémités), plus de
+glisser au doigt. Le joueur lâche au bon moment ; l'Auto lance
+où se trouve le lanceur à cet instant.
