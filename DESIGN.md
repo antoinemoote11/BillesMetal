@@ -77,3 +77,8 @@ La bascule libérait ses 3 billes puis en rattrapait deux : immunité de
 capture portée à 2,6 s pour les billes libérées par la bascule, éjection
 plus franche vers le trou, capture seulement sur une bille qui tombe
 vraiment sur la planche.
+
+## Correctif v11
+Immunité par réservoir : une bille libérée ne peut pas être recapturée par
+le réservoir qui vient de la libérer tant qu'elle n'est pas sortie de sa
+zone (remplace le minuteur qui pouvait expirer trop tôt).
