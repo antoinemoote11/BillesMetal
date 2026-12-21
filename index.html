@@ -93,13 +93,13 @@ function segInRect(seg,rc){
 function miniRamps(r){
   const ramps=[];
   for(let row=0;row<8;row++){
-    const y=228+row*62,off=row%2?38:0;
+    const y=228+row*64,off=row%2?41:0;
     for(let col=0;col<6;col++){
       if(r()<0.18)continue;
-      const x=66+off+col*78+(r()*24-12),rad=15+r()*4,pts=[];
+      const x=64+off+col*82+(r()*8-4),rad=15+r()*3,pts=[];
       for(let i=0;i<=10;i++){
         const a=Math.PI-(i/10)*Math.PI;
-        pts.push([x+Math.cos(a)*rad,y+Math.sin(a)*rad*0.55]);
+        pts.push([x+Math.cos(a)*rad,y+Math.sin(a)*rad*0.42]);
       }
       ramps.push(pts);
     }
@@ -214,7 +214,7 @@ function collideSegment(b,x1,y1,x2,y2,rad,extraVx,extraVy,dt){
   // sur la pente, donc la vitesse grandit en descendant.
   if(dt){
     const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
-    const keep=Math.exp(-0.10*dt);
+    const keep=Math.exp(-0.02*dt);
     b.vx-=vt*(1-keep)*tx;b.vy-=vt*(1-keep)*ty;
   }
 }
@@ -497,7 +497,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v21',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v22',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -537,7 +537,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=22',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

@@ -145,3 +145,9 @@ et de vérifier les trous du bas. Vérification en simulation : l'ancien
 sol en pente vers le centre funnelait toutes les billes dans le +2, et
 le +0 était converti en +1. Corrigés. Répartition simulée des zones :
 14 / 11 / 9, le hasard fonctionne.
+
+## V22 : espace entre U et glisse
+Demande d'Antoine : au minimum une bille d'espace entre les U, et des
+billes qui glissent plus facilement dessus. Grille régulière à faible
+jitter (espace garanti > 40), U moins profond, frottement de roulement
+quasi supprimé. Répartition simulée des zones : 19 / 9 / 17.
