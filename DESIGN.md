@@ -168,3 +168,10 @@ lancement immédiat à l'activation, voyant vert quand actif.
 Demande d'Antoine : remplacer +1/+2/+0 par +0, +1, +0, +5, +0, +1,
 +0 de gauche à droite. Le +5 central en doré, plus grand. Simulation :
 25 arrivées en +0, 15 en +1, 9 en +5.
+
+## V26 : compteur de billes
+Demande d'Antoine : compteur en haut du nombre de billes disponibles,
+départ à 50. Compteur à droite de la boule dorée (Auto à gauche),
+chaque lancement manuel ou auto consomme une bille, stock sauvegardé
+sur le téléphone, à zéro l'Auto s'arrête et « Plus de billes ! »
+s'affiche. Règle de recharge à décider avec Antoine.

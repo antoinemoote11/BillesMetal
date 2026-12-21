@@ -26,9 +26,10 @@ const METALS=[
 ];
 const GATES=[270];
 const BUTTONS=[{x:110,y:843,w:320,h:96,metal:1}];
-let save={level:1,total:0};
+let save={level:1,total:0,stock:50};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
-let level=save.level,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
+if(save.stock===undefined)save.stock=50;
+let level=save.level,stock=save.stock,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
 let autoMode=false,autoNext=0;
 const AUTO_BTN={x:34,y:111,w:104,h:46};
@@ -154,7 +155,7 @@ function layoutLevel(){
   for(const k in reservoirs)reservoirs[k].cap=L.caps[k];
 }
 layoutLevel();
-function persist(){try{localStorage.setItem('billes-metal',JSON.stringify({level:level,total:save.total}));}catch(e){}}
+function persist(){try{localStorage.setItem('billes-metal',JSON.stringify({level:level,total:save.total,stock:stock}));}catch(e){}}
 function spawn(metal,x,y,vx,vy,bonus,noCap,immune){
   if(balls.length>=22)return null;
   const b={x:x,y:y,vx:vx,vy:vy,r:BALL_R,metal:metal,bonus:!!bonus,noCapture:bonus?(noCap||1.2):0,immune:immune||null,stuck:0,stuckCount:0,age:0};
@@ -162,6 +163,8 @@ function spawn(metal,x,y,vx,vy,bonus,noCap,immune){
 }
 function spawnFromGate(i){
   const now=performance.now();if(now-lastSpawn<340||now<levelUpUntil)return;
+  if(stock<=0){autoMode=false;popup(270,190,'Plus de billes !','#ffb0a0');return;}
+  stock--;persist();
   lastSpawn=now;pressed=i;pressedAt=now;
   spawn(1,270+(Math.random()*10-5),150,Math.random()*70-35,70,false);
 }
@@ -502,6 +505,13 @@ function draw(){
   ctx.fillStyle=autoMode?'#d8ffe4':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';
   ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText('Auto',AUTO_BTN.x+42,AUTO_BTN.y+24);
+  // compteur de billes disponibles, à droite de la boule dorée
+  rr(402,111,104,46,23);ctx.fillStyle='#1c263c';ctx.fill();
+  ctx.strokeStyle=stock>0?'#d8b23e':'#ff8a7a';ctx.lineWidth=2.2;ctx.stroke();
+  drawBall(426,134,11,1);
+  ctx.fillStyle=stock>0?'#f0d68c':'#ffb0a0';ctx.font='800 21px system-ui,sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText('× '+stock,444,135);
   // boutons
   BUTTONS.forEach((btn,i)=>{const m=METALS[1],active=now-pressedAt<220;
     rr(btn.x,btn.y+(active?4:0),btn.w,btn.h,19);
@@ -510,7 +520,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v25',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v26',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -548,14 +558,14 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 window.__billes={spawnFromGate:spawnFromGate,
-  setLevel:n=>{level=n;score=0;goal=8+level*2;balls=[];releaseQueue=[];
-    Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});layoutLevel();},getState:()=>({level:level,score:score,goal:goal,balls:balls.length,
+  setLevel:n=>{level=n;stock=50;score=0;goal=8+level*2;balls=[];releaseQueue=[];
+    Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});layoutLevel();},getState:()=>({level:level,stock:stock,score:score,goal:goal,balls:balls.length,
   holes:L.holes,tourbillon:reservoirs.tourbillon.stored.length,vortex:L.vortex,filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,centers:L.centers,mirror:L.mirror,caps:L.caps,ramps:L.ramps.length})};
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=25',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=26',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }
