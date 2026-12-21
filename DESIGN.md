@@ -126,3 +126,9 @@ Retour d'Antoine sur la v17 : pas de piège visible et courbes resserrées,
 les billes ne passent plus. Passage à 5 serpentins espacés de 105,
 écart minimal validé 46-48, et tourbillon aligné sous la chute du
 3e serpentin pour être visible et atteignable à chaque niveau.
+
+## V19 : trous bonus
+Antoine trouve le jeu trop prévisible et choisit les trous bonus :
+trois trous en bas, +1 / +2 / +3 points, valeurs mélangées à chaque
+niveau par le procédural, couleurs cuivre/argent/or. Le sol entre les
+trous fait rouler la bille vers le trou le plus proche.

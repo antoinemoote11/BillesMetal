@@ -101,7 +101,7 @@ function makeLayout(lv){
       basculeSeg:[365,752,495,718],
       pegs:[],
       wheel:null,palette:PALETTES[0],
-      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},
+      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},holes:[{x:140,pts:2},{x:270,pts:1},{x:400,pts:3}],
       walls:[]};
   }
   for(let attempt=0;attempt<200;attempt++){
@@ -142,9 +142,11 @@ function makeLayout(lv){
     // tourbillon aligné sous la chute du 3e serpentin
     const drop=bandEnds[2]||[420,479];
     const vortex={x:Math.round(drop[0]),y:487};
+    const holePts=[1,2,3].sort(()=>r()-0.5);
+    const holes=[140,270,400].map((x,i)=>({x:x,pts:holePts[i]}));
     return {name:'Circuit généré n°'+lv,mirror:false,centers:centers,ramps:ramps,
       basculeSeg:basculeSeg,pegs:pegList,wheel:wheel,
-      palette:PALETTES[Math.floor(r()*PALETTES.length)],vortex:vortex,
+      palette:PALETTES[Math.floor(r()*PALETTES.length)],vortex:vortex,holes:holes,
       caps:{filet:5+Math.floor(r()*3),tube:4+Math.floor(r()*3),bascule:3,tourbillon:4},
       walls:[]}
   }
@@ -193,9 +195,11 @@ function release(kind){
   });
   popup(kind==='tourbillon'?L.vortex.x:cx,kind==='tourbillon'?L.vortex.y-70:kind==='filet'?330:kind==='tube'?660:688,'CASCADE !','#ffe9a8');
 }
-function scoreBall(ball){
-  ball.dead=true;score++;save.total++;stats.holes++;persist();
-  burst(270,798,METALS[ball.metal].main,18);popup(270,762,'+1','#ffe9a8');
+function scoreBall(ball,pts,hx){
+  pts=pts||1;hx=hx||270;
+  ball.dead=true;score+=pts;save.total+=pts;stats.holes++;persist();
+  burst(hx,798,METALS[ball.metal].main,12+pts*6);
+  popup(hx,758,'+'+pts,pts===3?'#ffd94a':pts===2?'#dfe8f5':'#f0c9a0');
   if(score>=goal){
     level++;score=0;goal=8+level*2;balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});
@@ -251,9 +255,19 @@ function step(dt){
         const a=wheelAngle+k*Math.PI/2,ex=L.wheel.x+Math.cos(a)*22,ey=L.wheel.y+Math.sin(a)*22;
         collideSegment(b,L.wheel.x,L.wheel.y,ex,ey,4,-Math.sin(a)*60,Math.cos(a)*60,sdt);
       }
-      // trou d'arrivée
-      const hx=(b.x-270)/52,hy=(b.y-800)/20;
-      if(hx*hx+hy*hy<1&&b.vy>-40){scoreBall(b);continue;}
+      // sol entre les trous : la bille roule vers le trou le plus proche
+      for(const seg of [[28,104],[176,234],[306,364],[436,512]])
+        collideSegment(b,seg[0],792,seg[1],792,3,0,0,sdt);
+      if(b.y>772&&b.y<800){
+        let nearest=L.holes[0];
+        for(const hole of L.holes)if(Math.abs(hole.x-b.x)<Math.abs(nearest.x-b.x))nearest=hole;
+        if(Math.abs(nearest.x-b.x)>42)b.vx+=(nearest.x>b.x?1:-1)*260*sdt;}
+      // trous bonus d'arrivée
+      let scored=false;
+      for(const hole of L.holes){
+        const hx=(b.x-hole.x)/40,hy=(b.y-802)/18;
+        if(hx*hx+hy*hy<1&&b.vy>-40){scoreBall(b,hole.pts,hole.x);scored=true;break;}}
+      if(scored)continue;
       // réservoirs : capture seulement si la bille y tombe assez lentement,
       // sinon elle traverse / rebondit et continue son chemin.
       const speed=Math.hypot(b.vx,b.vy);
@@ -470,14 +484,21 @@ function draw(){
   ctx.beginPath();ctx.moveTo(tc-6,704);ctx.lineTo(tc+6,704);ctx.lineTo(tc,713);ctx.closePath();ctx.fillStyle='#4e3420';ctx.fill();
   badge(tc,734,'TUBE  '+t.stored.length+'/'+t.cap,'#7fbec8');
   }
-  // sol + trou
-  ctx.beginPath();ctx.moveTo(28,789);ctx.lineTo(218,811);ctx.lineTo(218,826);ctx.lineTo(28,826);ctx.closePath();ctx.fillStyle='#283652';ctx.fill();
-  ctx.beginPath();ctx.moveTo(512,789);ctx.lineTo(322,811);ctx.lineTo(322,826);ctx.lineTo(512,826);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(28,789);ctx.lineTo(218,811);ctx.moveTo(512,789);ctx.lineTo(322,811);
-  ctx.strokeStyle='#8cafcd';ctx.lineWidth=3;ctx.stroke();
-  ctx.beginPath();ctx.ellipse(270,800,55,19,0,0,7);ctx.fillStyle='#04060c';ctx.fill();
-  ctx.strokeStyle='#d8b23e';ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle='#e8c86e';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText('★',270,801);
+  // sol + trous bonus
+  ctx.fillStyle='#283652';
+  for(const seg of [[28,104],[176,234],[306,364],[436,512]]){
+    ctx.beginPath();ctx.moveTo(seg[0],792);ctx.lineTo(seg[1],792);
+    ctx.lineTo(seg[1],826);ctx.lineTo(seg[0],826);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(seg[0],792);ctx.lineTo(seg[1],792);
+    ctx.strokeStyle='#8cafcd';ctx.lineWidth=3;ctx.stroke();}
+  const holeColors={1:'#c98a5a',2:'#dfe8f5',3:'#ffd94a'};
+  for(const hole of L.holes){
+    ctx.beginPath();ctx.ellipse(hole.x,802,38,15,0,0,7);
+    ctx.fillStyle='#04060c';ctx.fill();
+    ctx.strokeStyle=holeColors[hole.pts];ctx.lineWidth=hole.pts===3?4:2.6;ctx.stroke();
+    ctx.fillStyle=holeColors[hole.pts];ctx.font='800 17px system-ui,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('+'+hole.pts,hole.x,803);}
   // billes, particules, popups
   balls.forEach(b=>drawBall(b.x,b.y,b.r,b.metal));
   particles.forEach(p=>{ctx.globalAlpha=Math.max(p.life,0);ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fillStyle=p.color;ctx.fill();});
@@ -498,7 +519,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v18',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v19',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -533,12 +554,12 @@ requestAnimationFrame(frame);
 window.__billes={spawnFromGate:spawnFromGate,
   setLevel:n=>{level=n;score=0;goal=8+level*2;balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});layoutLevel();},getState:()=>({level:level,score:score,goal:goal,balls:balls.length,
-  tourbillon:reservoirs.tourbillon.stored.length,vortex:L.vortex,filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,centers:L.centers,mirror:L.mirror,caps:L.caps,ramps:L.ramps.length})};
+  holes:L.holes,tourbillon:reservoirs.tourbillon.stored.length,vortex:L.vortex,filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats,circuit:L.name,centers:L.centers,mirror:L.mirror,caps:L.caps,ramps:L.ramps.length})};
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=18',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=19',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }
