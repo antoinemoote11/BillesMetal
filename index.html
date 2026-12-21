@@ -31,7 +31,7 @@ try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.lev
 if(save.stock===undefined)save.stock=50;
 let level=save.level,stock=save.stock,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
-let autoMode=false,autoNext=0;
+let autoMode=false,autoNext=0,jumpDir=1;
 const AUTO_BTN={x:34,y:111,w:104,h:46};
 const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
 const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,5:0}};
@@ -275,7 +275,7 @@ function step(dt){
       }
       if(b.y>845)b.dead=true;
       if(speed<60&&b.y<780){b.stuck+=sdt;if(b.stuck>1.4){b.stuck=0;b.stuckCount++;
-        if(b.stuckCount>5)b.dead=true;else{b.vx+=(Math.random()<0.5?1:-1)*220;b.vy-=260;}}}
+        if(b.stuckCount>5)b.dead=true;else{jumpDir=-jumpDir;b.vx=jumpDir*240;b.vy=-280;}}}
       else b.stuck=0;
     }
     // collisions bille/bille
@@ -520,7 +520,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v27',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v28',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -566,7 +566,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=27',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=28',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

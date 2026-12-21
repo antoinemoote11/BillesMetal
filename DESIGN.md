@@ -180,3 +180,8 @@ s'affiche. Règle de recharge à décider avec Antoine.
 Choix d'Antoine : +10 billes à chaque niveau gagné, annoncé sur
 l'écran de passage de niveau. Simulation : niveau 4 atteint avec
 24 billes restantes sur les 50 de départ.
+
+## V28 : saut alterné des billes coincées
+Demande d'Antoine : une bille coincée doit sauter à gauche ou à
+droite, en alternant une fois sur deux. Le sens du saut bascule à
+chaque déblocage, dans tout le jeu.
