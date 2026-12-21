@@ -30,6 +30,8 @@ let save={level:1,total:0};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
 let level=save.level,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
+let autoMode=false,autoNext=0;
+const AUTO_BTN={x:34,y:111,w:104,h:46};
 const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
 const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,2:0}};
 const reservoirs={
@@ -491,6 +493,15 @@ function draw(){
     ctx.fillStyle='#1c263c';ctx.fill();ctx.strokeStyle=m.main;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.ellipse(x,123,29,6,0,0,7);ctx.fillStyle='#0a101e';ctx.fill();ctx.stroke();
     drawBall(x,125,10,1);});
+  // bouton Auto, à gauche de la boule dorée
+  rr(AUTO_BTN.x,AUTO_BTN.y,AUTO_BTN.w,AUTO_BTN.h,23);
+  ctx.fillStyle=autoMode?'#2e5c3a':'#1c263c';ctx.fill();
+  ctx.strokeStyle=autoMode?'#7fe0a0':'rgba(255,255,255,.4)';ctx.lineWidth=2.2;ctx.stroke();
+  ctx.beginPath();ctx.arc(AUTO_BTN.x+24,AUTO_BTN.y+23,8,0,7);
+  ctx.fillStyle=autoMode?'#7fe0a0':'rgba(255,255,255,.35)';ctx.fill();
+  ctx.fillStyle=autoMode?'#d8ffe4':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText('Auto',AUTO_BTN.x+42,AUTO_BTN.y+24);
   // boutons
   BUTTONS.forEach((btn,i)=>{const m=METALS[1],active=now-pressedAt<220;
     rr(btn.x,btn.y+(active?4:0),btn.w,btn.h,19);
@@ -499,7 +510,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v23',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v24',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -517,6 +528,10 @@ window.addEventListener('resize',resize);resize();
 canvas.addEventListener('pointerdown',e=>{
   const r=canvas.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  if(x>=AUTO_BTN.x&&x<=AUTO_BTN.x+AUTO_BTN.w&&y>=AUTO_BTN.y&&y<=AUTO_BTN.y+AUTO_BTN.h){
+    autoMode=!autoMode;
+    if(autoMode){spawnFromGate(0);autoNext=performance.now()+5000;}
+    return;}
   const i=BUTTONS.findIndex(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
   if(i>=0)spawnFromGate(i);
 });
@@ -527,6 +542,7 @@ window.addEventListener('keydown',e=>{
 let last=performance.now();
 function frame(now){
   const dt=Math.min((now-last)/1000,0.033);last=now;
+  if(autoMode&&now>=autoNext&&now>=levelUpUntil){spawnFromGate(0);autoNext=now+5000;}
   if(now>=levelUpUntil)step(dt);
   draw();requestAnimationFrame(frame);
 }
@@ -539,7 +555,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=23',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=24',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

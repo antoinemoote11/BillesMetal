@@ -158,3 +158,8 @@ haut, ne garder que la dorée, et adapter les U. Entrée unique au
 centre, un seul gros bouton LÂCHER. Les U s'élargissent rangée après
 rangée (2, 4, 5 puis 6), première rangée avec passage central.
 Répartition simulée des zones depuis le centre : 19 / 12 / 13.
+
+## V24 : bouton Auto
+Demande d'Antoine : bouton « Auto » à gauche de la boule jaune en
+haut, qui lance une boule toutes les 5 secondes. Bascule on/off,
+lancement immédiat à l'activation, voyant vert quand actif.
