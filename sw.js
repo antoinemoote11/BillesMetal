@@ -1,4 +1,4 @@
-const VERSION = 'v20';
+const VERSION = 'v21';
 self.addEventListener('install', event => { self.skipWaiting(); });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

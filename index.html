@@ -31,7 +31,7 @@ try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.lev
 let level=save.level,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
 const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
-const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0};
+const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,2:0}};
 const reservoirs={
   filet:{cap:6,stored:[],releaseAt:0},
   tube:{cap:5,stored:[],releaseAt:0},
@@ -52,7 +52,7 @@ const reservoirs={
 // au hasard, puis le tracé est validé (aucun croisement, écart minimal,
 // aucune rampe dans un réservoir). Tracé invalide = régénéré.
 const EXTRA_RAMPS=[];
-const WALLS=[[28,110,28,800],[512,110,512,800],[28,789,218,811],[512,789,322,811]];
+const WALLS=[[28,110,28,800],[512,110,512,800]];
 const PALETTES=[['#182642','#1a2642','#12203a'],['#14263a','#16303e','#0f2030'],
   ['#221e3e','#26224a','#181430'],['#2a1e30','#33253a','#1e1626'],['#122e2a','#173832','#0e2420'],
   ['#2e2414','#38301a','#241c0e'],['#142a1e','#1a3628','#0e2016']];
@@ -93,13 +93,15 @@ function segInRect(seg,rc){
 function miniRamps(r){
   const ramps=[];
   for(let row=0;row<8;row++){
-    const y=232+row*62,off=row%2?38:0;
+    const y=228+row*62,off=row%2?38:0;
     for(let col=0;col<6;col++){
-      if(r()<0.14)continue;
-      const x=66+off+col*78+(r()*14-7),dir=r()<0.5?-1:1;
-      const len=34+r()*10,dy=26+r()*12;
-      ramps.push(curveSeg(x-dir*len/2,y-dy/2+(r()*8-4),
-                          x+dir*len/2,y+dy/2+(r()*6-3),3+r()*3));
+      if(r()<0.18)continue;
+      const x=66+off+col*78+(r()*24-12),rad=15+r()*4,pts=[];
+      for(let i=0;i<=10;i++){
+        const a=Math.PI-(i/10)*Math.PI;
+        pts.push([x+Math.cos(a)*rad,y+Math.sin(a)*rad*0.55]);
+      }
+      ramps.push(pts);
     }
   }
   return ramps;
@@ -184,8 +186,8 @@ function release(kind){
   popup(kind==='tourbillon'?L.vortex.x:cx,kind==='tourbillon'?L.vortex.y-70:kind==='filet'?330:kind==='tube'?660:688,'CASCADE !','#ffe9a8');
 }
 function scoreBall(ball,pts,hx){
-  pts=pts||1;hx=hx||270;
-  ball.dead=true;score+=pts;save.total+=pts;stats.holes++;persist();
+  if(pts===undefined)pts=1;hx=hx||270;
+  ball.dead=true;score+=pts;save.total+=pts;stats.holes++;if(stats.zones[pts]!==undefined)stats.zones[pts]++;persist();
   burst(hx,798,METALS[ball.metal].main,12+pts*6);
   popup(hx,758,'+'+pts,pts===2?'#ffd94a':pts===1?'#dfe8f5':'#ff9a8a');
   if(score>=goal){
@@ -266,7 +268,7 @@ function step(dt){
       }
       if(b.y>845)b.dead=true;
       if(speed<60&&b.y<780){b.stuck+=sdt;if(b.stuck>1.4){b.stuck=0;b.stuckCount++;
-        if(b.stuckCount>5)b.dead=true;else{b.vx+=(b.x<270?1:-1)*180;b.vy-=240;}}}
+        if(b.stuckCount>5)b.dead=true;else{b.vx+=(Math.random()<0.5?1:-1)*220;b.vy-=260;}}}
       else b.stuck=0;
     }
     // collisions bille/bille
@@ -495,7 +497,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v20',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v21',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -535,7 +537,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=20',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

@@ -138,3 +138,10 @@ Antoine propose un nouveau modèle : plein de petites rampes en grille
 décalée, le hasard fait les choses, et en bas trois zones +1 / +2 / +0
 points. Serpentins et tourbillon retirés dans ce modèle, fond animé et
 boutons conservés. Petites rampes pentues pour éviter les poches.
+
+## V21 : petites rampes en U, zones vérifiées
+Antoine veut les petites rampes bien en petit, en forme de U bien droit,
+et de vérifier les trous du bas. Vérification en simulation : l'ancien
+sol en pente vers le centre funnelait toutes les billes dans le +2, et
+le +0 était converti en +1. Corrigés. Répartition simulée des zones :
+14 / 11 / 9, le hasard fonctionne.
