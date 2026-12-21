@@ -113,3 +113,10 @@ TRAPS=false pour pouvoir les remettre plus tard.
 Capture d'Antoine au niveau 7 : bille coincée en poche entre le bout bas
 d'un serpentin et la rampe du dessous. Bandes espacées de 90, pente
 réduite à 40-48, validation d'écart minimal 36-38 entre rampes.
+
+## V17 : entonnoir tourbillon
+Nouveau piège choisi pour les courbes : un entonnoir tourbillon placé
+par le procédural sur un côté, entre les serpentins. Les billes qui y
+tombent tournent en orbite dedans ; à 4 billes, cascade libérée en
+dessous. Capture seulement en vraie chute (vy > 280) pour ne pas
+aspirer les billes qui roulent sur les rampes.
