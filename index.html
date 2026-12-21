@@ -94,14 +94,14 @@ function makeLayout(lv){
   if(lv===1){
     const centers={filet:420,tube:88,bascule:430};
     return {name:'Circuit de départ',mirror:false,centers:centers,
-      ramps:[waveRamp(42,222,428,266,9,2.2,0.4),waveRamp(498,312,112,356,9,2.2,1.2),
-        waveRamp(42,402,428,446,9,2.2,2.1),waveRamp(498,492,112,536,9,2.2,0.8),
-        waveRamp(42,582,428,626,9,2.2,1.7),waveRamp(498,672,112,716,9,2.2,2.6),
+      ramps:[waveRamp(42,225,428,269,9,2.2,0.4),waveRamp(498,330,112,374,9,2.2,1.2),
+        waveRamp(42,435,428,479,9,2.2,2.1),waveRamp(498,540,112,584,9,2.2,0.8),
+        waveRamp(42,645,428,689,9,2.2,1.7),
         curveSeg(478,742,352,772,16)],
       basculeSeg:[365,752,495,718],
       pegs:[],
       wheel:null,palette:PALETTES[0],
-      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:120,y:447},
+      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},
       walls:[]};
   }
   for(let attempt=0;attempt<200;attempt++){
@@ -116,8 +116,8 @@ function makeLayout(lv){
     const bd=r()<0.5?1:-1;
     ramps.push(curveSeg(bd>0?478:62,742+r()*8,bd>0?352:188,770+r()*6,16));
     // longs serpentins ondulés, sens alterné, chute au bout
-    const bands=[222,312,402,492,582,672];
-    let bandDir=r()<0.5?1:-1;
+    const bands=[225,330,435,540,645];
+    let bandDir=r()<0.5?1:-1;const bandEnds=[];
     for(const by of bands){
       bandDir=-bandDir;
       for(let tries=0;tries<60;tries++){
@@ -129,19 +129,19 @@ function makeLayout(lv){
         const cut=seg.findIndex(pt=>rects.some(rc=>pt[0]>rc[0]-14&&pt[0]<rc[2]+14&&pt[1]>rc[1]-10&&pt[1]<rc[3]+10));
         if(cut>=0)seg=seg.slice(0,Math.max(cut-1,0));
         if(seg.length<8||Math.abs(seg[seg.length-1][0]-seg[0][0])<170)continue;
-        if(ramps.some(o=>rampDist(seg,o)<38))continue;
-        ramps.push(seg);break;
+        if(ramps.some(o=>rampDist(seg,o)<48))continue;
+        ramps.push(seg);bandEnds.push(seg[seg.length-1]);break;
       }
     }
-    if(ramps.length<7)continue;
+    if(ramps.length<6)continue;
     let valid=true;
     for(let i=0;i<ramps.length&&valid;i++)
-      for(let j=i+1;j<ramps.length;j++)if(rampDist(ramps[i],ramps[j])<36){valid=false;break;}
+      for(let j=i+1;j<ramps.length;j++)if(rampDist(ramps[i],ramps[j])<46){valid=false;break;}
     if(!valid)continue;
     const wheel=null,pegList=[];
-    let vortex={x:pick([120,420]),y:pick([357,447,537])};
-    for(let tries=0;tries<80&&ramps.some(seg=>distToRamp(vortex.x,vortex.y,seg)<62);tries++)
-      vortex={x:pick([120,420]),y:pick([357,447,537,627])};
+    // tourbillon aligné sous la chute du 3e serpentin
+    const drop=bandEnds[2]||[420,479];
+    const vortex={x:Math.round(drop[0]),y:487};
     return {name:'Circuit généré n°'+lv,mirror:false,centers:centers,ramps:ramps,
       basculeSeg:basculeSeg,pegs:pegList,wheel:wheel,
       palette:PALETTES[Math.floor(r()*PALETTES.length)],vortex:vortex,
@@ -261,7 +261,7 @@ function step(dt){
       if(b.immune==='tube'&&(Math.abs(b.x-L.centers.tube)>80||b.y>760))b.immune=null;
       if(b.immune==='bascule'&&(Math.abs(b.x-L.centers.bascule)>100||b.y>775))b.immune=null;
       if(b.immune==='tourbillon'&&Math.hypot(b.x-L.vortex.x,b.y-L.vortex.y)>100)b.immune=null;
-      if(b.immune!=='tourbillon'&&b.vy>280&&Math.hypot(b.x-L.vortex.x,b.y-L.vortex.y)<46&&capture('tourbillon',b))continue;
+      if(b.immune!=='tourbillon'&&b.vy>240&&Math.hypot(b.x-L.vortex.x,b.y-L.vortex.y)<54&&capture('tourbillon',b))continue;
       if(TRAPS&&b.noCapture<=0){
         if(b.immune!=='filet'&&Math.abs(b.x-L.centers.filet)<52&&b.y>296&&b.y<356&&b.vy>-60&&capture('filet',b))continue;
         if(b.immune!=='tube'&&Math.abs(b.x-L.centers.tube)<38&&b.y>500&&b.y<585&&capture('tube',b))continue;
@@ -498,7 +498,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v17',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v18',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -538,7 +538,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=17',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=18',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

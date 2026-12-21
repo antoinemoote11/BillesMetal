@@ -120,3 +120,9 @@ par le procédural sur un côté, entre les serpentins. Les billes qui y
 tombent tournent en orbite dedans ; à 4 billes, cascade libérée en
 dessous. Capture seulement en vraie chute (vy > 280) pour ne pas
 aspirer les billes qui roulent sur les rampes.
+
+## V18 : courbes desserrées, tourbillon aligné
+Retour d'Antoine sur la v17 : pas de piège visible et courbes resserrées,
+les billes ne passent plus. Passage à 5 serpentins espacés de 105,
+écart minimal validé 46-48, et tourbillon aligné sous la chute du
+3e serpentin pour être visible et atteignable à chaque niveau.
