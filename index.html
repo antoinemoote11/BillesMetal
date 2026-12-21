@@ -30,7 +30,7 @@ let save={level:1,total:0};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
 let level=save.level,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
-const TRAPS=false; // filet/tube retirés pour l'instant
+const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
 const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0};
 const reservoirs={
   filet:{cap:6,stored:[],releaseAt:0},
@@ -90,18 +90,29 @@ function segInRect(seg,rc){
   for(let t=0;t<=1;t+=0.05){const x=seg[0]+(seg[2]-seg[0])*t,y=seg[1]+(seg[3]-seg[1])*t;
     if(x>rc[0]&&x<rc[2]&&y>rc[1]&&y<rc[3])return true;}
   return false;}
+function miniRamps(r){
+  const ramps=[];
+  for(let row=0;row<8;row++){
+    const y=232+row*62,off=row%2?38:0;
+    for(let col=0;col<6;col++){
+      if(r()<0.14)continue;
+      const x=66+off+col*78+(r()*14-7),dir=r()<0.5?-1:1;
+      const len=34+r()*10,dy=26+r()*12;
+      ramps.push(curveSeg(x-dir*len/2,y-dy/2+(r()*8-4),
+                          x+dir*len/2,y+dy/2+(r()*6-3),3+r()*3));
+    }
+  }
+  return ramps;
+}
 function makeLayout(lv){
   if(lv===1){
     const centers={filet:420,tube:88,bascule:430};
     return {name:'Circuit de départ',mirror:false,centers:centers,
-      ramps:[waveRamp(42,225,428,269,9,2.2,0.4),waveRamp(498,330,112,374,9,2.2,1.2),
-        waveRamp(42,435,428,479,9,2.2,2.1),waveRamp(498,540,112,584,9,2.2,0.8),
-        waveRamp(42,645,428,689,9,2.2,1.7),
-        curveSeg(478,742,352,772,16)],
+      ramps:miniRamps(rng(1000003)),
       basculeSeg:[365,752,495,718],
       pegs:[],
       wheel:null,palette:PALETTES[0],
-      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},holes:[{x:140,pts:2},{x:270,pts:1},{x:400,pts:3}],
+      caps:{filet:6,tube:5,bascule:3,tourbillon:4},vortex:{x:420,y:487},holes:[{x:120,pts:1},{x:270,pts:2},{x:420,pts:0}],
       walls:[]};
   }
   for(let attempt=0;attempt<200;attempt++){
@@ -112,38 +123,15 @@ function makeLayout(lv){
     const clampX=x=>Math.max(42,Math.min(498,x));
     const ramps=[];
     const basculeSeg=[0,0,0,0];
-    // rampe du bas vers le trou
-    const bd=r()<0.5?1:-1;
-    ramps.push(curveSeg(bd>0?478:62,742+r()*8,bd>0?352:188,770+r()*6,16));
-    // longs serpentins ondulés, sens alterné, chute au bout
-    const bands=[225,330,435,540,645];
-    let bandDir=r()<0.5?1:-1;const bandEnds=[];
-    for(const by of bands){
-      bandDir=-bandDir;
-      for(let tries=0;tries<60;tries++){
-        const gap=64+r()*70;
-        const bd2=tries>25?-bandDir:bandDir;
-        const x1=bd2>0?42:498,x2=bd2>0?498-gap:42+gap;
-        let seg=waveRamp(x1,by,x2,by+40+r()*8,7+r()*5,2+r()*0.6,r()*6.28);
-        // tronquer avant un réservoir plutôt que rejeter tout le serpentin
-        const cut=seg.findIndex(pt=>rects.some(rc=>pt[0]>rc[0]-14&&pt[0]<rc[2]+14&&pt[1]>rc[1]-10&&pt[1]<rc[3]+10));
-        if(cut>=0)seg=seg.slice(0,Math.max(cut-1,0));
-        if(seg.length<8||Math.abs(seg[seg.length-1][0]-seg[0][0])<170)continue;
-        if(ramps.some(o=>rampDist(seg,o)<48))continue;
-        ramps.push(seg);bandEnds.push(seg[seg.length-1]);break;
-      }
-    }
-    if(ramps.length<6)continue;
+    ramps.push(...miniRamps(r));
+    if(ramps.length<30)continue;
     let valid=true;
     for(let i=0;i<ramps.length&&valid;i++)
-      for(let j=i+1;j<ramps.length;j++)if(rampDist(ramps[i],ramps[j])<46){valid=false;break;}
+      for(let j=i+1;j<ramps.length;j++)if(rampDist(ramps[i],ramps[j])<14){valid=false;break;}
     if(!valid)continue;
     const wheel=null,pegList=[];
-    // tourbillon aligné sous la chute du 3e serpentin
-    const drop=bandEnds[2]||[420,479];
-    const vortex={x:Math.round(drop[0]),y:487};
-    const holePts=[1,2,3].sort(()=>r()-0.5);
-    const holes=[140,270,400].map((x,i)=>({x:x,pts:holePts[i]}));
+    const vortex={x:420,y:487};
+    const holes=[{x:120,pts:1},{x:270,pts:2},{x:420,pts:0}];
     return {name:'Circuit généré n°'+lv,mirror:false,centers:centers,ramps:ramps,
       basculeSeg:basculeSeg,pegs:pegList,wheel:wheel,
       palette:PALETTES[Math.floor(r()*PALETTES.length)],vortex:vortex,holes:holes,
@@ -199,7 +187,7 @@ function scoreBall(ball,pts,hx){
   pts=pts||1;hx=hx||270;
   ball.dead=true;score+=pts;save.total+=pts;stats.holes++;persist();
   burst(hx,798,METALS[ball.metal].main,12+pts*6);
-  popup(hx,758,'+'+pts,pts===3?'#ffd94a':pts===2?'#dfe8f5':'#f0c9a0');
+  popup(hx,758,'+'+pts,pts===2?'#ffd94a':pts===1?'#dfe8f5':'#ff9a8a');
   if(score>=goal){
     level++;score=0;goal=8+level*2;balls=[];releaseQueue=[];
     Object.values(reservoirs).forEach(r=>{r.stored=[];r.releaseAt=0;});
@@ -255,19 +243,11 @@ function step(dt){
         const a=wheelAngle+k*Math.PI/2,ex=L.wheel.x+Math.cos(a)*22,ey=L.wheel.y+Math.sin(a)*22;
         collideSegment(b,L.wheel.x,L.wheel.y,ex,ey,4,-Math.sin(a)*60,Math.cos(a)*60,sdt);
       }
-      // sol entre les trous : la bille roule vers le trou le plus proche
-      for(const seg of [[28,104],[176,234],[306,364],[436,512]])
-        collideSegment(b,seg[0],792,seg[1],792,3,0,0,sdt);
-      if(b.y>772&&b.y<800){
-        let nearest=L.holes[0];
-        for(const hole of L.holes)if(Math.abs(hole.x-b.x)<Math.abs(nearest.x-b.x))nearest=hole;
-        if(Math.abs(nearest.x-b.x)>42)b.vx+=(nearest.x>b.x?1:-1)*260*sdt;}
-      // trous bonus d'arrivée
-      let scored=false;
-      for(const hole of L.holes){
-        const hx=(b.x-hole.x)/40,hy=(b.y-802)/18;
-        if(hx*hx+hy*hy<1&&b.vy>-40){scoreBall(b,hole.pts,hole.x);scored=true;break;}}
-      if(scored)continue;
+      // zones d'arrivée +1 / +2 / +0
+      if(b.y>798&&b.vy>-40){
+        const hole=b.x<205?L.holes[0]:b.x<335?L.holes[1]:L.holes[2];
+        scoreBall(b,hole.pts,hole.x);continue;}
+
       // réservoirs : capture seulement si la bille y tombe assez lentement,
       // sinon elle traverse / rebondit et continue son chemin.
       const speed=Math.hypot(b.vx,b.vy);
@@ -275,7 +255,7 @@ function step(dt){
       if(b.immune==='tube'&&(Math.abs(b.x-L.centers.tube)>80||b.y>760))b.immune=null;
       if(b.immune==='bascule'&&(Math.abs(b.x-L.centers.bascule)>100||b.y>775))b.immune=null;
       if(b.immune==='tourbillon'&&Math.hypot(b.x-L.vortex.x,b.y-L.vortex.y)>100)b.immune=null;
-      if(b.immune!=='tourbillon'&&b.vy>240&&Math.hypot(b.x-L.vortex.x,b.y-L.vortex.y)<54&&capture('tourbillon',b))continue;
+      if(VORTEX&&b.immune!=='tourbillon'&&b.vy>240&&Math.hypot(b.x-L.vortex.x,b.y-L.vortex.y)<54&&capture('tourbillon',b))continue;
       if(TRAPS&&b.noCapture<=0){
         if(b.immune!=='filet'&&Math.abs(b.x-L.centers.filet)<52&&b.y>296&&b.y<356&&b.vy>-60&&capture('filet',b))continue;
         if(b.immune!=='tube'&&Math.abs(b.x-L.centers.tube)<38&&b.y>500&&b.y<585&&capture('tube',b))continue;
@@ -445,6 +425,7 @@ function draw(){
     ctx.beginPath();ctx.arc(ex,ey,8,0,7);ctx.fillStyle='#d8b23e';ctx.fill();}
   ctx.beginPath();ctx.arc(L.wheel.x,L.wheel.y,13,0,7);ctx.fillStyle='#dce4f0';ctx.fill();
   ctx.beginPath();ctx.arc(L.wheel.x,L.wheel.y,5,0,7);ctx.fillStyle='#56647e';ctx.fill();}
+  if(VORTEX){
   // entonnoir tourbillon
   const vx=L.vortex.x,vy=L.vortex.y,vt=now/1000;
   for(let ring=0;ring<3;ring++){
@@ -457,6 +438,7 @@ function draw(){
     const a=vt*3.2+i*Math.PI*2/Math.max(reservoirs.tourbillon.stored.length,1);
     drawBall(vx+Math.cos(a)*34,vy+Math.sin(a)*10-4,11,m);});
   badge(vx,vy-42,'TOURBILLON  '+reservoirs.tourbillon.stored.length+'/'+reservoirs.tourbillon.cap,'#96dcff');
+  }
   if(TRAPS){
   // filet
   const f=reservoirs.filet,fc=L.centers.filet;
@@ -484,21 +466,15 @@ function draw(){
   ctx.beginPath();ctx.moveTo(tc-6,704);ctx.lineTo(tc+6,704);ctx.lineTo(tc,713);ctx.closePath();ctx.fillStyle='#4e3420';ctx.fill();
   badge(tc,734,'TUBE  '+t.stored.length+'/'+t.cap,'#7fbec8');
   }
-  // sol + trous bonus
-  ctx.fillStyle='#283652';
-  for(const seg of [[28,104],[176,234],[306,364],[436,512]]){
-    ctx.beginPath();ctx.moveTo(seg[0],792);ctx.lineTo(seg[1],792);
-    ctx.lineTo(seg[1],826);ctx.lineTo(seg[0],826);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(seg[0],792);ctx.lineTo(seg[1],792);
-    ctx.strokeStyle='#8cafcd';ctx.lineWidth=3;ctx.stroke();}
-  const holeColors={1:'#c98a5a',2:'#dfe8f5',3:'#ffd94a'};
+  // zones d'arrivée +1 / +2 / +0
+  const zoneColors={0:'#8a4a42',1:'#3a6e8c',2:'#8c6e1e'};
+  const zoneText={0:'#ffb0a0',1:'#bfe4ff',2:'#ffd94a'};
   for(const hole of L.holes){
-    ctx.beginPath();ctx.ellipse(hole.x,802,38,15,0,0,7);
-    ctx.fillStyle='#04060c';ctx.fill();
-    ctx.strokeStyle=holeColors[hole.pts];ctx.lineWidth=hole.pts===3?4:2.6;ctx.stroke();
-    ctx.fillStyle=holeColors[hole.pts];ctx.font='800 17px system-ui,sans-serif';
+    rr(hole.x-72,788,144,38,10);ctx.fillStyle=zoneColors[hole.pts];ctx.fill();
+    ctx.strokeStyle=zoneText[hole.pts];ctx.lineWidth=2.4;ctx.stroke();
+    ctx.fillStyle=zoneText[hole.pts];ctx.font='800 21px system-ui,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('+'+hole.pts,hole.x,803);}
+    ctx.fillText('+'+hole.pts+' pts',hole.x,808);}
   // billes, particules, popups
   balls.forEach(b=>drawBall(b.x,b.y,b.r,b.metal));
   particles.forEach(p=>{ctx.globalAlpha=Math.max(p.life,0);ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fillStyle=p.color;ctx.fill();});
@@ -519,7 +495,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v19',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v20',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -559,7 +535,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=19',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=20',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

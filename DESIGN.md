@@ -132,3 +132,9 @@ Antoine trouve le jeu trop prévisible et choisit les trous bonus :
 trois trous en bas, +1 / +2 / +3 points, valeurs mélangées à chaque
 niveau par le procédural, couleurs cuivre/argent/or. Le sol entre les
 trous fait rouler la bille vers le trou le plus proche.
+
+## V20 : modèle petites rampes (croquis d'Antoine)
+Antoine propose un nouveau modèle : plein de petites rampes en grille
+décalée, le hasard fait les choses, et en bas trois zones +1 / +2 / +0
+points. Serpentins et tourbillon retirés dans ce modèle, fond animé et
+boutons conservés. Petites rampes pentues pour éviter les poches.
