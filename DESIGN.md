@@ -241,3 +241,10 @@ farm les points. Choix : le lanceur bouge tout seul de gauche à
 droite sur son rail (150 px/s, rebond aux extrémités), plus de
 glisser au doigt. Le joueur lâche au bon moment ; l'Auto lance
 où se trouve le lanceur à cet instant.
+
+## V37 : un U au-dessus de chaque zone
+Retour d'Antoine : le lanceur qui bouge ne suffit pas. Dernière
+rangée complète de 7 U, un exactement au-dessus de chaque zone
++0 +1 +2 +5 +2 +1 +0, jamais de U manquant sur cette rangée :
+aucune chute directe vers les points, la bille doit glisser d'un
+côté ou de l'autre du U.
