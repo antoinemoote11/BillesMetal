@@ -193,3 +193,14 @@ niveaux, objectif forcé à 25 pts, 5 parties soit 100 niveaux.
 Moyenne : 25,9 billes par niveau pour atteindre 25 pts (min 7,
 max 50 ; certains tracés funnelent vers le +5). Avec la recharge
 +10, le stock fond donc d'environ 16 billes par niveau au plafond.
+
+## V30 : zones +2 et écran de lancement Steeball
+Demande d'Antoine : les +0 entre le +5 et les +1 deviennent des +2,
+soit +0, +1, +2, +5, +2, +1, +0. Nouvelle simulation 5 parties x
+20 niveaux à 25 pts : 18,3 billes en moyenne par niveau (min 7,
+max 31), contre 25,9 avant. Avec la recharge +10, le stock baisse
+donc d'environ 8 billes par niveau au plafond.
+Image de lancement fournie par Antoine (logo STEEBALL, boule dorée,
+U dorés sur fond étoilé) : plein écran à chaque lancement de
+l'appli, disparaît au toucher ou après 3 secondes. Titre et nom
+d'appli passent à Steeball.
