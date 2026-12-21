@@ -585,8 +585,12 @@ function draw(){
   const zoneColors={0:'#5c4a4a',1:'#3a6e8c',2:'#2e6e5c',5:'#8c6e1e'};
   const zoneText={0:'#c9b8b8',1:'#bfe4ff',2:'#a8ffd8',5:'#ffd94a'};
   for(const hole of L.holes){
-    rr(hole.x-34,788,68,38,10);ctx.fillStyle=zoneColors[hole.pts];ctx.fill();
+    const zg=ctx.createLinearGradient(0,788,0,826);
+    zg.addColorStop(0,zoneText[hole.pts]);zg.addColorStop(0.25,zoneColors[hole.pts]);zg.addColorStop(1,'#10182c');
+    ctx.save();ctx.shadowColor=zoneText[hole.pts];ctx.shadowBlur=hole.pts===5?16:7;
+    rr(hole.x-34,788,68,38,12);ctx.fillStyle=zg;ctx.fill();ctx.restore();
     ctx.strokeStyle=zoneText[hole.pts];ctx.lineWidth=2.4;ctx.stroke();
+    rr(hole.x-28,792,56,10,5);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fill();
     ctx.fillStyle=zoneText[hole.pts];ctx.font='800 '+(hole.pts===5?24:20)+'px system-ui,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('+'+hole.pts,hole.x,808);}
@@ -607,31 +611,46 @@ function draw(){
     ctx.fillStyle='rgba(240,214,140,.85)';ctx.font='800 15px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('◀ ▶',x,176);
 }
-  // bouton Auto, à gauche de la boule dorée
-  rr(AUTO_BTN.x,AUTO_BTN.y,AUTO_BTN.w,AUTO_BTN.h,19);
-  ctx.fillStyle=autoMode?'#2e5c3a':'#1c263c';ctx.fill();
-  ctx.strokeStyle=autoMode?'#7fe0a0':'rgba(255,255,255,.4)';ctx.lineWidth=2.2;ctx.stroke();
-  ctx.beginPath();ctx.arc(AUTO_BTN.x+AUTO_BTN.w/2,AUTO_BTN.y+30,9,0,7);
-  ctx.fillStyle=autoMode?'#7fe0a0':'rgba(255,255,255,.35)';ctx.fill();
-  ctx.fillStyle=autoMode?'#d8ffe4':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('Auto',AUTO_BTN.x+AUTO_BTN.w/2,AUTO_BTN.y+66);
-  // bouton Menu, sous le bouton Auto
-  rr(MENU_BTN.x,MENU_BTN.y,MENU_BTN.w,MENU_BTN.h,19);
-  ctx.fillStyle='#1c263c';ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2.2;ctx.stroke();
-  ctx.fillStyle='#eef1f7';ctx.font='800 19px system-ui,sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('Menu',MENU_BTN.x+MENU_BTN.w/2,MENU_BTN.y+48);
+  // boutons du bas, doré premium
+  function glassBtn(b,active){
+    const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);
+    if(active){g.addColorStop(0,'#3f7d52');g.addColorStop(0.5,'#265236');g.addColorStop(1,'#14291c');}
+    else{g.addColorStop(0,'#3a4666');g.addColorStop(0.45,'#1c263c');g.addColorStop(1,'#0d1424');}
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
+    rr(b.x,b.y,b.w,b.h,22);ctx.fillStyle=g;ctx.fill();ctx.restore();
+    ctx.strokeStyle=active?'#7fe0a0':'#d8b23e';ctx.lineWidth=2.4;ctx.stroke();
+    rr(b.x+6,b.y+5,b.w-12,26,16);ctx.fillStyle='rgba(255,246,216,.16)';ctx.fill();
+  }
+  glassBtn(AUTO_BTN,autoMode);
+  {const cx=AUTO_BTN.x+AUTO_BTN.w/2,cy=AUTO_BTN.y+32;
+   ctx.save();ctx.shadowColor=autoMode?'#7fe0a0':'transparent';ctx.shadowBlur=autoMode?18:0;
+   ctx.beginPath();ctx.arc(cx,cy,13,0,7);
+   ctx.strokeStyle=autoMode?'#7fe0a0':'rgba(240,214,140,.8)';ctx.lineWidth=3.4;ctx.stroke();ctx.restore();
+   ctx.beginPath();ctx.moveTo(cx-4,cy-7);ctx.lineTo(cx+8,cy);ctx.lineTo(cx-4,cy+7);ctx.closePath();
+   ctx.fillStyle=autoMode?'#d8ffe4':'#f0d68c';ctx.fill();
+   ctx.fillStyle=autoMode?'#d8ffe4':'#f0d68c';ctx.font='800 20px system-ui,sans-serif';
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText('Auto',cx,AUTO_BTN.y+70);}
+  glassBtn(MENU_BTN,false);
+  {const cx=MENU_BTN.x+MENU_BTN.w/2,cy=MENU_BTN.y+32;
+   ctx.strokeStyle='#f0d68c';ctx.lineWidth=4.4;ctx.lineCap='round';
+   for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(cx-15,cy+i*10);ctx.lineTo(cx+15,cy+i*10);ctx.stroke();}
+   ctx.fillStyle='#f0d68c';ctx.font='800 20px system-ui,sans-serif';
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText('Menu',cx,MENU_BTN.y+70);}
   // boutons
-  BUTTONS.forEach((btn,i)=>{const m=METALS[1],active=now-pressedAt<220;
-    rr(btn.x,btn.y+(active?4:0),btn.w,btn.h,19);
-    ctx.fillStyle='#3a321e';ctx.fill();
-    ctx.strokeStyle=active?'#fff':m.main;ctx.lineWidth=active?3.5:2.5;ctx.stroke();
-    drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
-    ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
-    ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v41',522,952);
+  BUTTONS.forEach((btn,i)=>{const active=now-pressedAt<220,dy=active?4:0;
+    const g=ctx.createLinearGradient(0,btn.y+dy,0,btn.y+btn.h+dy);
+    g.addColorStop(0,'#fff0bc');g.addColorStop(0.42,'#e8c65a');g.addColorStop(0.78,'#c79a26');g.addColorStop(1,'#8a6a14');
+    ctx.save();ctx.shadowColor='rgba(216,178,62,.55)';ctx.shadowBlur=22;ctx.shadowOffsetY=7;
+    rr(btn.x,btn.y+dy,btn.w,btn.h,22);ctx.fillStyle=g;ctx.fill();ctx.restore();
+    ctx.strokeStyle=active?'#fff':'#ffe9a8';ctx.lineWidth=active?3.5:2.6;ctx.stroke();
+    rr(btn.x+7,btn.y+6+dy,btn.w-14,26,16);ctx.fillStyle='rgba(255,255,255,.34)';ctx.fill();
+    ctx.save();ctx.shadowColor='rgba(255,233,168,.9)';ctx.shadowBlur=16;
+    drawBall(btn.x+btn.w/2,btn.y+30+dy,15,1);ctx.restore();
+    ctx.fillStyle='#3a2c08';ctx.font='900 22px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+71+dy);});
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v42',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -688,7 +707,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=41',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=42',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

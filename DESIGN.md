@@ -278,3 +278,11 @@ maquettes-menus.png), choix A. Menu, Boutique et écran de sortie :
 fond étoilé, rayons dorés tournants, grosse bille dorée flottante
 avec halo, logo en relief, boutons avec ombres et reflets, rangées
 de U en décoration sous le menu.
+
+## V42 : boutons en partie doré premium
+Précision d'Antoine : ce sont les boutons en partie Auto / Menu
+(rien à voir avec les écrans de menu) qu'il trouvait simplistes.
+Auto, Menu et LÂCHER refaits en doré premium : dégradés, ombres,
+reflets, icônes (lecture dans un cercle pour Auto, hamburger pour
+Menu), LÂCHER en plein doré avec bille lumineuse, zones de points
+en dégradé avec halo.
