@@ -90,15 +90,15 @@ const METALS=[
   {name:'Cuivre',main:'#be763e',light:'#ffc79a',dark:'#71401c',label:'DROITE'}
 ];
 const GATES=[270];
-const BUTTONS=[{x:110,y:843,w:320,h:96,metal:1}];
+const BUTTONS=[{x:140,y:843,w:260,h:96,metal:1}];
 let save={level:1,total:0,stock:50};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
 if(save.stock===undefined)save.stock=50;
 let level=save.level,stock=save.stock,score=0,goal=Math.min(25,8+level*2),balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
 let autoMode=false,autoNext=0,jumpDir=1;
-const AUTO_BTN={x:34,y:111,w:104,h:46};
-const MENU_BTN={x:34,y:165,w:104,h:42};
+const AUTO_BTN={x:24,y:843,w:104,h:96};
+const MENU_BTN={x:412,y:843,w:104,h:96};
 const TRAPS=false;const VORTEX=false; // filet/tube retirés pour l'instant
 const stats={captures:{filet:0,tube:0,bascule:0,tourbillon:0},holes:0,zones:{0:0,1:0,2:0,5:0}};
 const reservoirs={
@@ -562,21 +562,21 @@ function draw(){
     ctx.beginPath();ctx.ellipse(x,123,29,6,0,0,7);ctx.fillStyle='#0a101e';ctx.fill();ctx.stroke();
     drawBall(x,125,10,1);});
   // bouton Auto, à gauche de la boule dorée
-  rr(AUTO_BTN.x,AUTO_BTN.y,AUTO_BTN.w,AUTO_BTN.h,23);
+  rr(AUTO_BTN.x,AUTO_BTN.y,AUTO_BTN.w,AUTO_BTN.h,19);
   ctx.fillStyle=autoMode?'#2e5c3a':'#1c263c';ctx.fill();
   ctx.strokeStyle=autoMode?'#7fe0a0':'rgba(255,255,255,.4)';ctx.lineWidth=2.2;ctx.stroke();
-  ctx.beginPath();ctx.arc(AUTO_BTN.x+24,AUTO_BTN.y+23,8,0,7);
+  ctx.beginPath();ctx.arc(AUTO_BTN.x+AUTO_BTN.w/2,AUTO_BTN.y+30,9,0,7);
   ctx.fillStyle=autoMode?'#7fe0a0':'rgba(255,255,255,.35)';ctx.fill();
   ctx.fillStyle=autoMode?'#d8ffe4':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';
-  ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.fillText('Auto',AUTO_BTN.x+42,AUTO_BTN.y+24);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('Auto',AUTO_BTN.x+AUTO_BTN.w/2,AUTO_BTN.y+66);
   // bouton Menu, sous le bouton Auto
-  rr(MENU_BTN.x,MENU_BTN.y,MENU_BTN.w,MENU_BTN.h,21);
+  rr(MENU_BTN.x,MENU_BTN.y,MENU_BTN.w,MENU_BTN.h,19);
   ctx.fillStyle='#1c263c';ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2.2;ctx.stroke();
   ctx.fillStyle='#eef1f7';ctx.font='800 19px system-ui,sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('Menu',MENU_BTN.x+MENU_BTN.w/2,MENU_BTN.y+22);
+  ctx.fillText('Menu',MENU_BTN.x+MENU_BTN.w/2,MENU_BTN.y+48);
   // compteur de billes disponibles, à droite de la boule dorée
   rr(402,111,104,46,23);ctx.fillStyle='#1c263c';ctx.fill();
   ctx.strokeStyle=stock>0?'#d8b23e':'#ff8a7a';ctx.lineWidth=2.2;ctx.stroke();
@@ -592,7 +592,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,1);
     ctx.fillStyle='#f0d68c';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText('LÂCHER',btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v32',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v33',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -640,7 +640,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=32',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=33',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

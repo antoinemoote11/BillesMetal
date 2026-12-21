@@ -217,3 +217,7 @@ Demandes d'Antoine : supprimer le texte « Circuit généré... » du
 HUD, bouton « Menu » en partie (sous Auto, coupe l'Auto) pour
 retourner au menu quand on veut, temps de l'image de lancement
 divisé par deux (1,5 s).
+
+## V33 : boutons du bas
+Demande d'Antoine : Auto en bas à gauche de LÂCHER, Menu à droite.
+Trois boutons alignés en bas : Auto, LÂCHER (réduit), Menu.
