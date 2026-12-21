@@ -270,3 +270,11 @@ partagé entre toutes les billes, donc une même bille pouvait
 sauter deux fois du même côté si une autre avait sauté entre-temps.
 Correctif : chaque bille a son propre sens, qui s'inverse à
 chacun de ses sauts, impulsion renforcée.
+
+## V41 : menus doré premium
+Antoine trouvait les menus trop simplistes ; 3 maquettes montrées
+(A doré premium, B néon arcade, C cuivre et bois, dans
+maquettes-menus.png), choix A. Menu, Boutique et écran de sortie :
+fond étoilé, rayons dorés tournants, grosse bille dorée flottante
+avec halo, logo en relief, boutons avec ombres et reflets, rangées
+de U en décoration sous le menu.
