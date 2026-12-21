@@ -1,0 +1,17 @@
+# Billes Métal — prototype (nom de travail)
+
+Validé par Antoine le 21 déc. 2026 à partir de la maquette B.
+
+- Mobile portrait 9:16, 3 boutons en bas : Gauche (Argent), Milieu (Or), Droite (Cuivre).
+- La bille part de l'entrée correspondante en haut et doit arriver dans le trou en bas.
+- Objectif de billes réussies pour passer au niveau suivant (10 au niveau 1, +2 par niveau).
+- Rampes fines qui se suivent en circuit, mais les pièges/réservoirs ne sont pas obligatoires :
+  plots de bifurcation aux entrées, léger hasard au départ, moulin rotatif, vitesse qui peut
+  faire traverser la bascule. Une bille peut donc rater un réservoir et continuer son chemin.
+- Peu de billes perdues : les pentes du bas ramènent vers le trou.
+- Réservoirs qui donnent un avantage quand ils sont pleins :
+  - Filet 6/6 : libère ses billes sur la rampe suivante, en cascade.
+  - Tube 5/5 : libère ses billes une à une vers la rampe du bas.
+  - Bascule 3/3 : bascule et envoie ses billes vers le trou.
+- Billes Or / Argent / Cuivre, saturation modérée, éléments petits et nombreux.
+- PWA installable, sauvegarde du niveau sur le téléphone, mise à jour automatique.
