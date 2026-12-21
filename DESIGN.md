@@ -71,3 +71,9 @@ une graine : positions des réservoirs, rampes d'alimentation, rampes libres
 par bandes (nombre, longueur, pente, sens), planche de bascule, moulin,
 plots, capacités, teinte. Validation géométrique avant acceptation et
 anti-blocage renforcé. Testé en simulation niveaux 1 à 8.
+
+## Correctif v10 (retour d'Antoine)
+La bascule libérait ses 3 billes puis en rattrapait deux : immunité de
+capture portée à 2,6 s pour les billes libérées par la bascule, éjection
+plus franche vers le trou, capture seulement sur une bille qui tombe
+vraiment sur la planche.
