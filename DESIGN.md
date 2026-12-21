@@ -262,3 +262,11 @@ avantage, pas une machine à points.
 ## V39 : recharge +15 billes par niveau gagné
 Choix d'Antoine après les simulations v38 : recharge montée de
 +10 à +15 billes par niveau gagné, annoncée « +15 billes ! ».
+
+## V40 : alternance des sauts par bille
+Bug repéré par Antoine : les billes coincées ne changeaient pas
+de côté une fois sur deux. Cause : le sens du saut était global,
+partagé entre toutes les billes, donc une même bille pouvait
+sauter deux fois du même côté si une autre avait sauté entre-temps.
+Correctif : chaque bille a son propre sens, qui s'inverse à
+chacun de ses sauts, impulsion renforcée.
