@@ -28,3 +28,14 @@ Validé par Antoine le 21 déc. 2026 à partir de la maquette B.
   (980 -> 2100), frottement de roulement quasi supprimé, pentes accentuées.
   L'accélération suit la pente (g x sin de l'angle) : la bille part doucement
   en haut d'une rampe et arrive vite en bas.
+
+## Niveaux procéduraux v4 (retour d'Antoine)
+- Niveau 1 : filet recentré et atteignable (déflecteur et rampe alignés dessus).
+- À partir du niveau 2, génération procédurale déterministe par niveau :
+  circuit parfois inversé en miroir (réservoirs de l'autre côté), rampes
+  décalées, rampe supplémentaire dès le niveau 3, plots replacés, moulin
+  déplacé/sens et vitesse variables, capacités des réservoirs variables,
+  teinte de fond par niveau.
+- Validation avant acceptation d'un tracé : aucun croisement, écart minimal
+  entre rampes, pentes descendantes, plots hors rampes et réservoirs.
+  Tracé invalide = régénéré avec une autre graine.
