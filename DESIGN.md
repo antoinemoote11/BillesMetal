@@ -22,3 +22,9 @@ Validé par Antoine le 21 déc. 2026 à partir de la maquette B.
 - Rampes qui se chevauchaient : tracé refait, chaque rampe se termine au-dessus
   du début de la suivante, aucun croisement, écart minimal vérifié entre rampes.
 - Déflecteur sous l'entrée cuivre pour que le filet ne soit pas obligatoire.
+
+## Physique v3 (retour d'Antoine)
+- Vitesse sur les rampes trop linéaire et lente : gravité plus que doublée
+  (980 -> 2100), frottement de roulement quasi supprimé, pentes accentuées.
+  L'accélération suit la pente (g x sin de l'angle) : la bille part doucement
+  en haut d'une rampe et arrive vite en bas.

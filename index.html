@@ -17,7 +17,7 @@
 <canvas id="game" width="540" height="960" aria-label="Billes Métal, jeu de billes"></canvas>
 <script>
 'use strict';
-const W=540,H=960,BALL_R=10.5,GRAV=980;
+const W=540,H=960,BALL_R=10.5,GRAV=2100;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const METALS=[
   {name:'Argent',main:'#c6cedc',light:'#ffffff',dark:'#7d8798',label:'GAUCHE'},
@@ -42,14 +42,14 @@ const reservoirs={
 // (chute alignée), aucun croisement, écart vertical >= 44 entre rampes
 // superposées pour laisser passer une bille (diamètre 21).
 const RAMPS=[
-  [45,240,300,272],   // R1 : s'arrête avant le filet, la bille peut tomber dans le vide vers C1
-  [110,335,315,368],  // C1 : récupère les billes qui ratent le filet
-  [450,470,120,505],  // R2 : filet -> tube (à gauche)
-  [320,545,175,578],  // C2
-  [175,625,335,658],  // C3
-  [145,735,330,765],  // R3 : tube -> trou / bascule
-  [365,750,495,722],  // bascule (séparée de R3 par un vide de 35)
-  [505,212,405,252]   // déflecteur cuivre : renvoie vers la gauche, filet pas obligatoire
+  [45,232,300,272],   // R1 : s'arrête avant le filet, la bille peut tomber dans le vide vers C1
+  [110,332,315,368],  // C1 : récupère les billes qui ratent le filet
+  [450,462,120,505],  // R2 : filet -> tube (à gauche)
+  [320,540,175,578],  // C2
+  [175,620,335,658],  // C3
+  [145,728,330,765],  // R3 : tube -> trou / bascule
+  [365,752,495,718],  // bascule (séparée de R3 par un vide de 35)
+  [505,205,405,252]   // déflecteur cuivre : renvoie vers la gauche, filet pas obligatoire
 ];
 // Parois physiques des réservoirs : une bille ne traverse ni le filet ni le tube.
 const RESERVOIR_WALLS=[
@@ -73,7 +73,7 @@ function spawn(metal,x,y,vx,vy,bonus){
 function spawnFromGate(i){
   const now=performance.now();if(now-lastSpawn<340||now<levelUpUntil)return;
   lastSpawn=now;pressed=i;pressedAt=now;
-  spawn(i,GATES[i]+(Math.random()*8-4),150,Math.random()*36-18,30,false);
+  spawn(i,GATES[i]+(Math.random()*8-4),150,Math.random()*44-22,70,false);
 }
 function popup(x,y,text,color){popups.push({x:x,y:y,text:text,color:color||'#f0d68c',until:performance.now()+1100});}
 function burst(x,y,color,n){
@@ -90,9 +90,9 @@ function capture(kind,ball){
 function release(kind){
   const r=reservoirs[kind],stored=r.stored.splice(0);r.releaseAt=0;shake=Math.max(shake,3);
   stored.forEach((metal,i)=>{
-    if(kind==='filet')releaseQueue.push({at:performance.now()+i*150,metal:metal,x:428-i*7,y:372,vx:-105-i*12,vy:15});
-    if(kind==='tube')releaseQueue.push({at:performance.now()+i*190,metal:metal,x:88,y:716,vx:165,vy:0});
-    if(kind==='bascule')releaseQueue.push({at:performance.now()+i*160,metal:metal,x:395+i*30,y:730,vx:-150,vy:-55});
+    if(kind==='filet')releaseQueue.push({at:performance.now()+i*150,metal:metal,x:428-i*7,y:372,vx:-150-i*16,vy:20});
+    if(kind==='tube')releaseQueue.push({at:performance.now()+i*190,metal:metal,x:88,y:716,vx:235,vy:0});
+    if(kind==='bascule')releaseQueue.push({at:performance.now()+i*160,metal:metal,x:395+i*30,y:730,vx:-215,vy:-80});
   });
   popup(kind==='filet'?428:kind==='tube'?88:430,kind==='filet'?330:kind==='tube'?660:688,'CASCADE !','#ffe9a8');
 }
@@ -105,7 +105,7 @@ function scoreBall(ball){
     layoutLevel();persist();levelUpUntil=performance.now()+1900;
   }
 }
-function collideSegment(b,x1,y1,x2,y2,rad,extraVx,extraVy){
+function collideSegment(b,x1,y1,x2,y2,rad,extraVx,extraVy,dt){
   const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy||1;
   let t=((b.x-x1)*dx+(b.y-y1)*dy)/len2;t=Math.max(0,Math.min(1,t));
   const cx=x1+dx*t,cy=y1+dy*t;let nx=b.x-cx,ny=b.y-cy;
@@ -114,30 +114,38 @@ function collideSegment(b,x1,y1,x2,y2,rad,extraVx,extraVy){
   nx/=dist;ny/=dist;b.x=cx+nx*min;b.y=cy+ny*min;
   const vn=b.vx*nx+b.vy*ny;
   if(vn<0){
-    const rest=0.42;
+    const rest=0.38;
     b.vx-=(1+rest)*vn*nx;b.vy-=(1+rest)*vn*ny;
-    // frottement de roulement
-    b.vx*=0.985;b.vy*=0.995;
     if(extraVx){b.vx+=extraVx;b.vy+=extraVy;}
+  }
+  // Roulement : on ne freine que la composante le long de la rampe,
+  // très légèrement. L'accélération vient de la gravité projetée
+  // sur la pente, donc la vitesse grandit en descendant.
+  if(dt){
+    const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
+    const keep=Math.exp(-0.10*dt);
+    b.vx-=vt*(1-keep)*tx;b.vy-=vt*(1-keep)*ty;
   }
 }
 function step(dt){
-  const now=performance.now();wheelAngle+=dt*0.95;
+  const now=performance.now();wheelAngle+=dt*1.3;
   for(const kind in reservoirs){const r=reservoirs[kind];if(r.releaseAt&&now>=r.releaseAt)release(kind);}
   releaseQueue=releaseQueue.filter(q=>{if(now>=q.at){spawn(q.metal,q.x,q.y,q.vx,q.vy,true);return false;}return true;});
-  const sub=3,sdt=dt/sub;
+  const sub=5,sdt=dt/sub;
   for(let s=0;s<sub;s++){
     for(const b of balls){
       if(b.dead)continue;b.age+=sdt;b.noCapture=Math.max(0,b.noCapture-sdt);
-      b.vy+=GRAV*sdt;b.x+=b.vx*sdt;b.y+=b.vy*sdt;
-      for(const w of WALLS)collideSegment(b,w[0],w[1],w[2],w[3],3);
-      for(const r of RAMPS)collideSegment(b,r[0],r[1],r[2],r[3],4);
-      for(const w of RESERVOIR_WALLS)collideSegment(b,w[0],w[1],w[2],w[3],4);
-      for(const p of pegs)collideSegment(b,p[0],p[1],p[0],p[1],6);
+      b.vy+=GRAV*sdt;
+      const sp=Math.hypot(b.vx,b.vy);if(sp>980){b.vx*=980/sp;b.vy*=980/sp;}
+      b.x+=b.vx*sdt;b.y+=b.vy*sdt;
+      for(const w of WALLS)collideSegment(b,w[0],w[1],w[2],w[3],3,0,0,sdt);
+      for(const r of RAMPS)collideSegment(b,r[0],r[1],r[2],r[3],4,0,0,sdt);
+      for(const w of RESERVOIR_WALLS)collideSegment(b,w[0],w[1],w[2],w[3],4,0,0,sdt);
+      for(const p of pegs)collideSegment(b,p[0],p[1],p[0],p[1],6,0,0,sdt);
       // moulin rotatif au centre : source de hasard
       for(let k=0;k<4;k++){
         const a=wheelAngle+k*Math.PI/2,ex=270+Math.cos(a)*34,ey=425+Math.sin(a)*34;
-        collideSegment(b,270,425,ex,ey,5,-Math.sin(a)*55,Math.cos(a)*55);
+        collideSegment(b,270,425,ex,ey,5,-Math.sin(a)*95,Math.cos(a)*95,sdt);
       }
       // trou d'arrivée
       const hx=(b.x-270)/52,hy=(b.y-800)/20;
@@ -148,11 +156,11 @@ function step(dt){
       if(b.noCapture<=0){
         if(b.x>378&&b.x<480&&b.y>296&&b.y<356&&b.vy>-60&&capture('filet',b))continue;
         if(b.x>58&&b.x<118&&b.y>516&&b.y<562&&b.vy>-60&&capture('tube',b))continue;
-        if(b.x>380&&b.x<488&&b.y>700&&b.y<744&&b.vy>0&&speed<275&&capture('bascule',b))continue;
+        if(b.x>380&&b.x<488&&b.y>700&&b.y<744&&b.vy>0&&speed<450&&capture('bascule',b))continue;
       }
       if(b.y>845)b.dead=true;
       if(speed<20&&b.y<780){b.stuck+=sdt;if(b.stuck>2.2){b.stuck=0;b.stuckCount++;
-        if(b.stuckCount>3)b.dead=true;else{b.vx+=(Math.random()<0.5?-1:1)*95;b.vy-=125;}}}
+        if(b.stuckCount>3)b.dead=true;else{b.vx+=(Math.random()<0.5?-1:1)*150;b.vy-=190;}}}
       else b.stuck=0;
     }
     // collisions bille/bille
@@ -284,7 +292,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v2',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v3',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -322,7 +330,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=2',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=3',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }
