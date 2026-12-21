@@ -228,3 +228,9 @@ et le nombre de points à faire, en haut ; l'endroit d'où tombe la
 bille se déplace de gauche à droite au doigt pour choisir le point
 de chute (rail visible, flèches ◀ ▶, limites 60-480). L'Auto lance
 depuis la position choisie.
+
+## V35 : bille bloquée récupérée
+Choix d'Antoine : une bille qui disparaît après ses sauts de
+déblocage retourne dans les billes disponibles (+1 au stock,
+sauvegardé, message « Bille récupérée +1 »), plutôt qu'un
+relancement automatique.
