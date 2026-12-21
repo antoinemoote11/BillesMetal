@@ -95,3 +95,9 @@ Précision d'Antoine : on garde nos billes, rampes et réservoirs actuels.
 Seul le fond change : ciel / espace / océan en rotation selon le niveau,
 parallaxe animée (nuages et îles, étoiles et planètes, bulles et coraux),
 voile sombre léger pour la lisibilité du parcours.
+
+## V14 : rampes courbes en serpentin (croquis d'Antoine)
+Antoine a dessiné le système de rampes qu'il veut : de longs serpentins
+ondulés qui traversent l'écran, sens alterné, chute au bout. Toutes les
+rampes sont maintenant des courbes (physique et dessin suivent la courbe),
+générées par le procédural et tronquées avant les réservoirs.
