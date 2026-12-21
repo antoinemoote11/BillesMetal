@@ -15,3 +15,10 @@ Validé par Antoine le 21 déc. 2026 à partir de la maquette B.
   - Bascule 3/3 : bascule et envoie ses billes vers le trou.
 - Billes Or / Argent / Cuivre, saturation modérée, éléments petits et nombreux.
 - PWA installable, sauvegarde du niveau sur le téléphone, mise à jour automatique.
+
+## Correctif v2 (retour d'Antoine)
+- La bille cuivre traversait le filet : capture du filet et du tube quelle que
+  soit la vitesse, parois physiques sur les poteaux du filet et du tube.
+- Rampes qui se chevauchaient : tracé refait, chaque rampe se termine au-dessus
+  du début de la suivante, aucun croisement, écart minimal vérifié entre rampes.
+- Déflecteur sous l'entrée cuivre pour que le filet ne soit pas obligatoire.

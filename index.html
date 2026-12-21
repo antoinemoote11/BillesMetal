@@ -30,6 +30,7 @@ let save={level:1,total:0};
 try{const s=JSON.parse(localStorage.getItem('billes-metal')||'null');if(s&&s.level>=1)save=s;}catch(e){}
 let level=save.level,score=0,goal=8+level*2,balls=[],particles=[],popups=[],releaseQueue=[];
 let lastSpawn=0,pressed=-1,pressedAt=0,levelUpUntil=0,wheelAngle=0,shake=0;
+const stats={captures:{filet:0,tube:0,bascule:0},holes:0};
 const reservoirs={
   filet:{cap:6,stored:[],releaseAt:0},
   tube:{cap:5,stored:[],releaseAt:0},
@@ -37,17 +38,30 @@ const reservoirs={
 };
 // Rampes fines du circuit (maquette B). Les réservoirs sont à côté des
 // trajectoires : les plots de bifurcation font qu'on peut les rater.
+// Tracé v2 : chaque rampe se termine au-dessus du début de la suivante
+// (chute alignée), aucun croisement, écart vertical >= 44 entre rampes
+// superposées pour laisser passer une bille (diamètre 21).
 const RAMPS=[
-  [40,231,360,271],[120,324,305,358],[441,459,109,496],
-  [310,531,160,567],[165,607,330,641],[130,730,360,765],
-  [353,754,493,724]
+  [45,240,300,272],   // R1 : s'arrête avant le filet, la bille peut tomber dans le vide vers C1
+  [110,335,315,368],  // C1 : récupère les billes qui ratent le filet
+  [450,470,120,505],  // R2 : filet -> tube (à gauche)
+  [320,545,175,578],  // C2
+  [175,625,335,658],  // C3
+  [145,735,330,765],  // R3 : tube -> trou / bascule
+  [365,750,495,722],  // bascule (séparée de R3 par un vide de 35)
+  [505,212,405,252]   // déflecteur cuivre : renvoie vers la gauche, filet pas obligatoire
+];
+// Parois physiques des réservoirs : une bille ne traverse ni le filet ni le tube.
+const RESERVOIR_WALLS=[
+  [365,282,365,420],[492,282,492,420],   // poteaux du filet
+  [59,560,59,700],[117,560,117,700]      // parois du tube
 ];
 const WALLS=[[28,110,28,800],[512,110,512,800],[28,789,218,811],[512,789,322,811]];
-const PEG_BASE=[[180,209],[360,209],[270,226],[368,292],[132,512],[150,382],[390,382],[180,652],[360,652],[455,640],[85,640]];
+const PEG_BASE=[[180,205],[270,222],[352,302],[128,528],[150,402],[390,402],[455,640],[85,655]];
 let pegs=[];
 function seeded(n){let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
 function layoutLevel(){
-  pegs=PEG_BASE.map((p,i)=>[p[0]+(seeded(level*10+i)-0.5)*16,p[1]+(seeded(level*20+i)-0.5)*12]);
+  pegs=PEG_BASE.map((p,i)=>[p[0]+(seeded(level*10+i)-0.5)*8,p[1]+(seeded(level*20+i)-0.5)*6]);
 }
 layoutLevel();
 function persist(){try{localStorage.setItem('billes-metal',JSON.stringify({level:level,total:save.total}));}catch(e){}}
@@ -68,7 +82,7 @@ function burst(x,y,color,n){
 }
 function capture(kind,ball){
   const r=reservoirs[kind];if(r.stored.length>=r.cap)return false;
-  r.stored.push(ball.metal);ball.dead=true;
+  r.stored.push(ball.metal);ball.dead=true;stats.captures[kind]++;
   burst(ball.x,ball.y,METALS[ball.metal].main,8);
   if(r.stored.length>=r.cap){r.releaseAt=performance.now()+650;popup(ball.x,ball.y-24,kind.toUpperCase()+' PLEIN !','#ffe9a8');}
   return true;
@@ -76,14 +90,14 @@ function capture(kind,ball){
 function release(kind){
   const r=reservoirs[kind],stored=r.stored.splice(0);r.releaseAt=0;shake=Math.max(shake,3);
   stored.forEach((metal,i)=>{
-    if(kind==='filet')releaseQueue.push({at:performance.now()+i*150,metal:metal,x:430-i*7,y:362,vx:-105-i*12,vy:15});
-    if(kind==='tube')releaseQueue.push({at:performance.now()+i*190,metal:metal,x:88,y:712,vx:165,vy:0});
+    if(kind==='filet')releaseQueue.push({at:performance.now()+i*150,metal:metal,x:428-i*7,y:372,vx:-105-i*12,vy:15});
+    if(kind==='tube')releaseQueue.push({at:performance.now()+i*190,metal:metal,x:88,y:716,vx:165,vy:0});
     if(kind==='bascule')releaseQueue.push({at:performance.now()+i*160,metal:metal,x:395+i*30,y:730,vx:-150,vy:-55});
   });
-  popup(kind==='filet'?432:kind==='tube'?88:423,kind==='filet'?330:kind==='tube'?660:690,'CASCADE !','#ffe9a8');
+  popup(kind==='filet'?428:kind==='tube'?88:430,kind==='filet'?330:kind==='tube'?660:688,'CASCADE !','#ffe9a8');
 }
 function scoreBall(ball){
-  ball.dead=true;score++;save.total++;persist();
+  ball.dead=true;score++;save.total++;stats.holes++;persist();
   burst(270,798,METALS[ball.metal].main,18);popup(270,762,'+1','#ffe9a8');
   if(score>=goal){
     level++;score=0;goal=8+level*2;balls=[];releaseQueue=[];
@@ -118,11 +132,12 @@ function step(dt){
       b.vy+=GRAV*sdt;b.x+=b.vx*sdt;b.y+=b.vy*sdt;
       for(const w of WALLS)collideSegment(b,w[0],w[1],w[2],w[3],3);
       for(const r of RAMPS)collideSegment(b,r[0],r[1],r[2],r[3],4);
+      for(const w of RESERVOIR_WALLS)collideSegment(b,w[0],w[1],w[2],w[3],4);
       for(const p of pegs)collideSegment(b,p[0],p[1],p[0],p[1],6);
       // moulin rotatif au centre : source de hasard
       for(let k=0;k<4;k++){
-        const a=wheelAngle+k*Math.PI/2,ex=270+Math.cos(a)*34,ey=432+Math.sin(a)*34;
-        collideSegment(b,270,432,ex,ey,5,-Math.sin(a)*55,Math.cos(a)*55);
+        const a=wheelAngle+k*Math.PI/2,ex=270+Math.cos(a)*34,ey=425+Math.sin(a)*34;
+        collideSegment(b,270,425,ex,ey,5,-Math.sin(a)*55,Math.cos(a)*55);
       }
       // trou d'arrivée
       const hx=(b.x-270)/52,hy=(b.y-800)/20;
@@ -131,9 +146,9 @@ function step(dt){
       // sinon elle traverse / rebondit et continue son chemin.
       const speed=Math.hypot(b.vx,b.vy);
       if(b.noCapture<=0){
-        if(b.x>388&&b.x<482&&b.y>292&&b.y<350&&speed<360&&capture('filet',b))continue;
-        if(b.x>60&&b.x<116&&b.y>508&&b.y<552&&speed<400&&capture('tube',b))continue;
-        if(b.x>372&&b.x<488&&b.y>696&&b.y<742&&b.vy>0&&speed<275&&capture('bascule',b))continue;
+        if(b.x>378&&b.x<480&&b.y>296&&b.y<356&&b.vy>-60&&capture('filet',b))continue;
+        if(b.x>58&&b.x<118&&b.y>516&&b.y<562&&b.vy>-60&&capture('tube',b))continue;
+        if(b.x>380&&b.x<488&&b.y>700&&b.y<744&&b.vy>0&&speed<275&&capture('bascule',b))continue;
       }
       if(b.y>845)b.dead=true;
       if(speed<20&&b.y<780){b.stuck+=sdt;if(b.stuck>2.2){b.stuck=0;b.stuckCount++;
@@ -204,43 +219,43 @@ function draw(){
   RAMPS.forEach(r=>drawRamp(r[0],r[1],r[2],r[3]));
   pegs.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],6,0,7);ctx.fillStyle='#c6d0e2';ctx.fill();
     ctx.beginPath();ctx.arc(p[0],p[1],2,0,7);ctx.fillStyle='#64748c';ctx.fill();});
-  ctx.beginPath();ctx.arc(270,432,49,0,7);ctx.strokeStyle='rgba(150,170,200,.3)';ctx.stroke();
-  for(let k=0;k<4;k++){const a=wheelAngle+k*Math.PI/2,ex=270+Math.cos(a)*34,ey=432+Math.sin(a)*34;
-    ctx.beginPath();ctx.moveTo(270,432);ctx.lineTo(ex,ey);ctx.strokeStyle='#c49660';ctx.lineWidth=8;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(270,425,49,0,7);ctx.strokeStyle='rgba(150,170,200,.3)';ctx.stroke();
+  for(let k=0;k<4;k++){const a=wheelAngle+k*Math.PI/2,ex=270+Math.cos(a)*34,ey=425+Math.sin(a)*34;
+    ctx.beginPath();ctx.moveTo(270,425);ctx.lineTo(ex,ey);ctx.strokeStyle='#c49660';ctx.lineWidth=8;ctx.lineCap='round';ctx.stroke();
     ctx.beginPath();ctx.arc(ex,ey,9,0,7);ctx.fillStyle='#d8b23e';ctx.fill();}
-  ctx.beginPath();ctx.arc(270,432,13,0,7);ctx.fillStyle='#dce4f0';ctx.fill();
-  ctx.beginPath();ctx.arc(270,432,5,0,7);ctx.fillStyle='#56647e';ctx.fill();
+  ctx.beginPath();ctx.arc(270,425,13,0,7);ctx.fillStyle='#dce4f0';ctx.fill();
+  ctx.beginPath();ctx.arc(270,425,5,0,7);ctx.fillStyle='#56647e';ctx.fill();
   // filet
   const f=reservoirs.filet;
-  ctx.fillStyle='#40506c';rr(362,412,150,17,8);ctx.fill();
-  [374,489].forEach(x=>{rr(x-6,274,12,150,6);ctx.fillStyle='#8c603a';ctx.fill();
-    ctx.beginPath();ctx.arc(x,274,8,0,7);ctx.fillStyle='#d8b23e';ctx.fill();});
-  const netPos=[[400,313],[432,325],[464,313],[416,295],[448,295],[432,306]];
+  ctx.fillStyle='#40506c';rr(355,412,147,17,8);ctx.fill();
+  [365,492].forEach(x=>{rr(x-6,282,12,138,6);ctx.fillStyle='#8c603a';ctx.fill();
+    ctx.beginPath();ctx.arc(x,282,8,0,7);ctx.fillStyle='#d8b23e';ctx.fill();});
+  const netPos=[[396,320],[428,332],[460,320],[412,302],[444,302],[428,313]];
   f.stored.forEach((m,i)=>drawBall(netPos[i][0],netPos[i][1],12,m));
   ctx.strokeStyle='rgba(228,234,244,.85)';ctx.lineWidth=1.6;
-  for(let i=0;i<=8;i++){const x=374+i*115/8,t=i/8,y=295+46*4*t*(1-t);
+  for(let i=0;i<=8;i++){const x=365+i*127/8,t=i/8,y=302+46*4*t*(1-t);
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+30*(0.55+0.45*Math.sin(Math.PI*t)));ctx.stroke();}
   for(const off of [0,14,28]){ctx.beginPath();
-    for(let x=374;x<=489;x+=8){const t=(x-374)/115,y=295+46*4*t*(1-t)+off*(0.55+0.45*Math.sin(Math.PI*t));
-      x===374?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
-  badge(432,393,'FILET  '+f.stored.length+'/'+f.cap,'#beaadd');
+    for(let x=365;x<=492;x+=8){const t=(x-365)/127,y=302+46*4*t*(1-t)+off*(0.55+0.45*Math.sin(Math.PI*t));
+      x===365?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
+  badge(428,393,'FILET  '+f.stored.length+'/'+f.cap,'#beaadd');
   // tube
   const t=reservoirs.tube;
-  ctx.beginPath();ctx.moveTo(49,506);ctx.lineTo(127,506);ctx.lineTo(107,546);ctx.lineTo(69,546);ctx.closePath();
+  ctx.beginPath();ctx.moveTo(49,520);ctx.lineTo(127,520);ctx.lineTo(107,560);ctx.lineTo(69,560);ctx.closePath();
   ctx.fillStyle='#3a828c';ctx.fill();ctx.strokeStyle='#96cdd4';ctx.lineWidth=2;ctx.stroke();
-  ctx.beginPath();ctx.ellipse(88,506,39,8,0,0,7);ctx.fillStyle='#16343e';ctx.fill();ctx.stroke();
-  t.stored.forEach((m,i)=>drawBall(88,678-i*27,12.5,m));
-  rr(59,546,58,150,12);ctx.fillStyle='rgba(170,220,228,.14)';ctx.fill();ctx.strokeStyle='#96cdd4';ctx.lineWidth=2.5;ctx.stroke();
-  rr(66,556,9,120,4);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fill();
-  rr(55,696,66,16,6);ctx.fillStyle='#c49660';ctx.fill();
-  ctx.beginPath();ctx.moveTo(82,700);ctx.lineTo(94,700);ctx.lineTo(88,709);ctx.closePath();ctx.fillStyle='#4e3420';ctx.fill();
+  ctx.beginPath();ctx.ellipse(88,520,39,8,0,0,7);ctx.fillStyle='#16343e';ctx.fill();ctx.stroke();
+  t.stored.forEach((m,i)=>drawBall(88,682-i*27,12.5,m));
+  rr(59,560,58,140,12);ctx.fillStyle='rgba(170,220,228,.14)';ctx.fill();ctx.strokeStyle='#96cdd4';ctx.lineWidth=2.5;ctx.stroke();
+  rr(66,570,9,112,4);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fill();
+  rr(55,700,66,16,6);ctx.fillStyle='#c49660';ctx.fill();
+  ctx.beginPath();ctx.moveTo(82,704);ctx.lineTo(94,704);ctx.lineTo(88,713);ctx.closePath();ctx.fillStyle='#4e3420';ctx.fill();
   badge(88,734,'TUBE  '+t.stored.length+'/'+t.cap,'#7fbec8');
   // bascule : billes stockées + pivot
   const bs=reservoirs.bascule;
   ctx.fillStyle='#40506c';rr(380,774,95,13,6);ctx.fill();
   ctx.beginPath();ctx.moveTo(427,739);ctx.lineTo(407,778);ctx.lineTo(447,778);ctx.closePath();ctx.fillStyle='#4c5c7a';ctx.fill();
-  bs.stored.forEach((m,i)=>drawBall(395+i*30,736-i*6,11,m));
-  badge(427,700,'BASCULE '+bs.stored.length+'/'+bs.cap,'#96be96');
+  bs.stored.forEach((m,i)=>drawBall(398+i*30,732-i*6,11,m));
+  badge(430,688,'BASCULE '+bs.stored.length+'/'+bs.cap,'#96be96');
   // sol + trou
   ctx.beginPath();ctx.moveTo(28,789);ctx.lineTo(218,811);ctx.lineTo(218,826);ctx.lineTo(28,826);ctx.closePath();ctx.fillStyle='#283652';ctx.fill();
   ctx.beginPath();ctx.moveTo(512,789);ctx.lineTo(322,811);ctx.lineTo(322,826);ctx.lineTo(512,826);ctx.closePath();ctx.fill();
@@ -269,7 +284,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v1',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v2',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -302,12 +317,12 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 window.__billes={spawnFromGate:spawnFromGate,getState:()=>({level:level,score:score,goal:goal,balls:balls.length,
-  filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length})};
+  filet:reservoirs.filet.stored.length,tube:reservoirs.tube.stored.length,bascule:reservoirs.bascule.stored.length,stats:stats})};
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=1',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=2',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }
