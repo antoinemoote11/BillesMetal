@@ -176,7 +176,7 @@ function release(kind){
   const cx=L.centers[kind],dir=cx<270?1:-1;
   stored.forEach((metal,i)=>{
     if(kind==='filet')releaseQueue.push({at:performance.now()+i*150,metal:metal,x:cx+dir*i*7,y:372,vx:dir*(150+i*16),vy:20});
-    if(kind==='tube')releaseQueue.push({at:performance.now()+i*190,metal:metal,x:cx,y:730,vx:dir*235,vy:0});
+    if(kind==='tube')releaseQueue.push({at:performance.now()+i*190,metal:metal,x:cx,y:738,vx:dir*235,vy:0});
     if(kind==='bascule'){const bx=cx+(i-1)*30;releaseQueue.push({at:performance.now()+i*160,metal:metal,x:bx,y:basculeY(bx)-16,vx:dir*215,vy:-80});}
   });
   popup(cx,kind==='filet'?330:kind==='tube'?660:688,'CASCADE !','#ffe9a8');
@@ -226,6 +226,13 @@ function step(dt){
       for(const w of WALLS)collideSegment(b,w[0],w[1],w[2],w[3],3,0,0,sdt);
       for(const r of L.ramps)collideSegment(b,r[0],r[1],r[2],r[3],4,0,0,sdt);
       for(const w of L.walls)collideSegment(b,w[0],w[1],w[2],w[3],4,0,0,sdt);
+      const nowMs=performance.now();
+      if(reservoirs.tube.stored.length>=reservoirs.tube.cap||reservoirs.tube.releaseAt>nowMs){
+        const cx=L.centers.tube,dir=cx<270?1:-1;
+        collideSegment(b,cx-dir*44,504,cx+dir*44,520,4,0,0,sdt);}
+      if(reservoirs.filet.stored.length>=reservoirs.filet.cap||reservoirs.filet.releaseAt>nowMs){
+        const cx=L.centers.filet,dir=cx<270?1:-1;
+        collideSegment(b,cx-dir*66,290,cx+dir*66,306,4,0,0,sdt);}
       for(const p of pegs)collideSegment(b,p[0],p[1],p[0],p[1],6,0,0,sdt);
       // moulin rotatif au centre : source de hasard
       for(let k=0;k<4;k++){
@@ -241,6 +248,10 @@ function step(dt){
       if(b.noCapture<=0){
         if(Math.abs(b.x-L.centers.filet)<52&&b.y>296&&b.y<356&&b.vy>-60&&capture('filet',b))continue;
         if(Math.abs(b.x-L.centers.tube)<38&&b.y>500&&b.y<585&&capture('tube',b))continue;
+        if(Math.abs(b.x-L.centers.tube)<27&&b.y>=585&&b.y<714){
+          if(capture('tube',b))continue;
+          const dir=L.centers.tube<270?1:-1;
+          b.y=738;b.vx=dir*235;b.vy=0;b.noCapture=0.6;}
         if(Math.abs(b.x-L.centers.bascule)<54&&b.y>700&&b.y<744&&b.vy>0&&speed<450&&capture('bascule',b))continue;
       }
       if(b.y>845)b.dead=true;
@@ -377,7 +388,7 @@ function draw(){
     drawBall(btn.x+btn.w/2,btn.y+29+(active?4:0),14.5,i);
     ctx.fillStyle=i===1?'#f0d68c':'#eef1f7';ctx.font='800 19px system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillText(m.label,btn.x+btn.w/2,btn.y+70+(active?4:0));});
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v7',522,952);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText('prototype v8',522,952);
   if(now<levelUpUntil){
     ctx.fillStyle='rgba(8,12,24,.72)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9a8';ctx.font='900 44px system-ui,sans-serif';ctx.textAlign='center';
@@ -417,7 +428,7 @@ if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(hadController&&!reloading){reloading=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js?v=7',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=8',{updateViaCache:'none'})
     .then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update();});})
     .catch(()=>{});
 }

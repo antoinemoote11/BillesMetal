@@ -57,3 +57,10 @@ moulin, capacités et teinte restent procéduraux et validés.
 Billes traversant le tube après la cascade du filet : capture élargie à
 toute la largeur de l'entonnoir, et tube entièrement physique (entonnoir,
 verre et trappe sont des parois). Tube plein = la bille rebondit.
+
+## Correctif v8 (capture d'Antoine : 4 billes coincées dans le tube, compteur 0/4)
+Quand trop de billes arrivent d'un coup, celles en surnombre entraient dans
+le tube plein/en vidange et y restaient coincées. Couvercles physiques en
+pente sur le tube et le filet quand ils sont pleins ou se vident : les
+billes en trop roulent dessus et continuent. Filet de sécurité : aucune
+bille ne peut rester dans le verre du tube.
