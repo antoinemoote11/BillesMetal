@@ -108,3 +108,8 @@ courbes. Filet, tube, moulin et plots retirés ; 6 serpentins pleine
 largeur générés par le procédural, pentes franches pour ne pas coincer
 les billes dans les ondulations. Code des réservoirs gardé derrière
 TRAPS=false pour pouvoir les remettre plus tard.
+
+## V16 : espacement des serpentins
+Capture d'Antoine au niveau 7 : bille coincée en poche entre le bout bas
+d'un serpentin et la rampe du dessous. Bandes espacées de 90, pente
+réduite à 40-48, validation d'écart minimal 36-38 entre rampes.
